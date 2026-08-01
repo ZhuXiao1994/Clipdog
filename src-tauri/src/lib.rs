@@ -25,8 +25,11 @@ pub fn run() {
             commands::list_pinned,
             commands::list_removed,
             commands::create_pinned,
+            commands::copy_text,
             commands::delete_pinned,
             commands::restore_removed,
+            commands::get_setting,
+            commands::set_setting,
             commands::set_monitoring
         ])
         .run(tauri::generate_context!())

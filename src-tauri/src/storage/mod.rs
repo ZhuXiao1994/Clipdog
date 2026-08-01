@@ -1,5 +1,5 @@
 use crate::domain::{ClipboardEntry, PinnedEntry, RemovedEntry};
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use std::path::{Path, PathBuf};
 use thiserror::Error;
 
@@ -87,6 +87,17 @@ impl Database {
         transaction.execute("INSERT INTO pinned_entries(content, content_hash, created_at, updated_at, source, sort_order) VALUES (?1, ?2, ?3, ?3, ?4, ?5)", params![item.0, item.1, item.2, item.3, order])?;
         transaction.execute("DELETE FROM removed_entries WHERE id = ?1", params![id])?;
         transaction.commit()?;
+        Ok(())
+    }
+
+    pub fn get_setting(&self, key: &str) -> Result<Option<String>, StorageError> {
+        let connection = self.connection()?;
+        Ok(connection.query_row("SELECT value FROM settings WHERE key = ?1", params![key], |row| row.get(0)).optional()?)
+    }
+
+    pub fn set_setting(&self, key: &str, value: &str) -> Result<(), StorageError> {
+        let connection = self.connection()?;
+        connection.execute("INSERT INTO settings(key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value", params![key, value])?;
         Ok(())
     }
 

@@ -1,6 +1,5 @@
 use crate::error::AppError;
 use crate::events::{MonitoringState, MONITORING_STATE_CHANGED};
-use crate::services::ClipboardService;
 use crate::storage::Database;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
@@ -25,8 +24,26 @@ pub fn list_removed(state: State<'_, AppState>, query: String) -> Result<impl Se
 #[tauri::command]
 pub fn create_pinned(state: State<'_, AppState>, content: String, created_at: String) -> Result<i64, AppError> {
     let db = state.database.lock().map_err(|_| AppError { code: "state_error".into(), message: "database lock poisoned".into() })?;
-    ClipboardService::record_text(&db, &content, &created_at)?;
+    if content.trim().is_empty() { return Err(crate::services::ServiceError::EmptyText.into()); }
     Ok(db.insert_pinned(&content, &crate::domain::hash_text(&content), &created_at, "manual")?)
+}
+
+#[tauri::command]
+pub fn copy_text(content: String) -> Result<(), AppError> {
+    let mut clipboard = arboard::Clipboard::new().map_err(|error| AppError { code: "clipboard_error".into(), message: error.to_string() })?;
+    clipboard.set_text(content).map_err(|error| AppError { code: "clipboard_error".into(), message: error.to_string() })?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn get_setting(state: State<'_, AppState>, key: String) -> Result<Option<String>, AppError> {
+    Ok(state.database.lock().map_err(|_| AppError { code: "state_error".into(), message: "database lock poisoned".into() })?.get_setting(&key)?)
+}
+
+#[tauri::command]
+pub fn set_setting(state: State<'_, AppState>, key: String, value: String) -> Result<(), AppError> {
+    state.database.lock().map_err(|_| AppError { code: "state_error".into(), message: "database lock poisoned".into() })?.set_setting(&key, &value)?;
+    Ok(())
 }
 
 #[tauri::command]

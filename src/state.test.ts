@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterEntries } from "./state";
+import { filterEntries, filterRemoved, ruleValueIsValid } from "./state";
 
 describe("clipboard list filtering", () => {
   it("matches content case-insensitively and preserves order", () => {
@@ -8,5 +8,17 @@ describe("clipboard list filtering", () => {
       "api",
     );
     expect(result.map((entry) => entry.content)).toEqual(["Deploy API", "API token"]);
+  });
+});
+
+describe("settings and recycle bin state", () => {
+  it("searches removed content and reason", () => {
+    const result = filterRemoved([{ content: "API key", reason: "manual delete" } as never], "manual");
+    expect(result).toHaveLength(1);
+  });
+
+  it("requires a positive integer rule value", () => {
+    expect(ruleValueIsValid("threshold", 3)).toBe(true);
+    expect(ruleValueIsValid("top_n", 0)).toBe(false);
   });
 });
