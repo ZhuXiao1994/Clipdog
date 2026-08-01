@@ -62,3 +62,11 @@ html, body { height: 100%; overflow: hidden; }
 .table-row p { line-height: 1.5; }
 @media (max-width: 1200px) { .columns { height: calc(100vh - 180px); } .table-head, .table-row { grid-template-columns: 40px 135px minmax(240px, 1fr); } }
 @media (max-width: 1200px) { .pinned-table .table-head, .pinned-table .table-row { grid-template-columns: 40px 135px 95px minmax(240px, 1fr); } }
+.quick-window { min-width: 0; overflow: hidden; }
+.quick-window #app { max-width: none; height: 100vh; padding: 20px; overflow: hidden; }
+.quick-window .secondary { max-width: none; }
+.quick-window .secondary-head { align-items: center; margin-bottom: 14px; }
+.quick-window .secondary-head h1 { font-size: 24px; }
+.quick-window .quick-grid { min-width: 0; grid-template-columns: 1fr; gap: 8px; }
+.quick-window .quick-card { min-height: 62px; padding: 12px; font-size: 13px; }
+.quick-window .empty-state { min-height: 92px; }
