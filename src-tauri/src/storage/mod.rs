@@ -151,6 +151,18 @@ impl Database {
         Ok(())
     }
 
+    pub fn delete_removed(&self, id: i64) -> Result<(), StorageError> {
+        let connection = self.connection()?;
+        connection.execute("DELETE FROM removed_entries WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    pub fn clear_removed(&self) -> Result<(), StorageError> {
+        let connection = self.connection()?;
+        connection.execute("DELETE FROM removed_entries", [])?;
+        Ok(())
+    }
+
     pub fn get_setting(&self, key: &str) -> Result<Option<String>, StorageError> {
         let connection = self.connection()?;
         Ok(connection.query_row("SELECT value FROM settings WHERE key = ?1", params![key], |row| row.get(0)).optional()?)
@@ -207,6 +219,19 @@ mod tests {
         db.update_pinned(first, "edited", "hash-e", "2026-08-01T12:00:00Z").unwrap();
         db.update_pinned_sort_orders(&[(second, 0), (first, 1)]).unwrap();
         let items = db.list_pinned("").unwrap(); assert_eq!(items[0].id, second); assert_eq!(items[1].content, "edited");
+        drop(db); let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn permanently_deletes_removed_entry_and_clears_recycle_bin() {
+        let path = temp_database_path(); let db = Database::open(&path).unwrap(); db.initialize().unwrap();
+        let first = db.insert_pinned("first", "hash-1", "2026-08-01T10:00:00Z", "manual").unwrap();
+        let second = db.insert_pinned("second", "hash-2", "2026-08-01T11:00:00Z", "manual").unwrap();
+        db.move_pinned_to_removed(first, "manual delete").unwrap();
+        db.move_pinned_to_removed(second, "manual delete").unwrap();
+        let removed = db.list_removed("").unwrap(); assert_eq!(removed.len(), 2);
+        db.delete_removed(removed[0].id).unwrap(); assert_eq!(db.list_removed("").unwrap().len(), 1);
+        db.clear_removed().unwrap(); assert!(db.list_removed("").unwrap().is_empty());
         drop(db); let _ = std::fs::remove_file(path);
     }
 }

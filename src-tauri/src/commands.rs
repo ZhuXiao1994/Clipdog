@@ -89,6 +89,18 @@ pub fn restore_removed(state: State<'_, AppState>, id: i64) -> Result<(), AppErr
 }
 
 #[tauri::command]
+pub fn delete_removed(state: State<'_, AppState>, id: i64) -> Result<(), AppError> {
+    state.database.lock().map_err(|_| AppError { code: "state_error".into(), message: "database lock poisoned".into() })?.delete_removed(id)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn clear_removed(state: State<'_, AppState>) -> Result<(), AppError> {
+    state.database.lock().map_err(|_| AppError { code: "state_error".into(), message: "database lock poisoned".into() })?.clear_removed()?;
+    Ok(())
+}
+
+#[tauri::command]
 pub fn set_monitoring(app: AppHandle, state: State<'_, AppState>, enabled: bool) -> Result<MonitoringState, AppError> {
     state.monitoring.store(enabled, std::sync::atomic::Ordering::Relaxed);
     app.emit(MONITORING_STATE_CHANGED, MonitoringState { enabled }).map_err(|error| AppError { code: "event_error".into(), message: error.to_string() })?;

@@ -53,6 +53,8 @@ pub fn run() {
             commands::delete_history,
             commands::reorder_pinned,
             commands::restore_removed,
+            commands::delete_removed,
+            commands::clear_removed,
             commands::get_setting,
             commands::set_setting,
             commands::set_monitoring
