@@ -1,4 +1,4 @@
-use crate::domain::{hash_text, is_valid_clipboard_text, AutoRule, RuleMethod, RulePeriod};
+use crate::domain::{hash_text, is_valid_clipboard_text, AutoRule, RulePeriod};
 use crate::storage::{Database, StorageError};
 use thiserror::Error;
 
@@ -45,10 +45,6 @@ impl RuleService {
         }
     }
 
-    pub fn method_label(method: RuleMethod) -> &'static str {
-        match method { RuleMethod::Threshold => "threshold", RuleMethod::TopN => "top_n" }
-    }
-
     pub fn apply(db: &Database, content: &str, hash: &str, now: &str) -> Result<bool, StorageError> {
         if db.is_hash_pinned(hash)? { return Ok(false); }
         let rules = db.list_rules()?;
@@ -69,6 +65,7 @@ impl RuleService {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::RuleMethod;
 
     #[test]
     fn daily_window_starts_at_midnight() {

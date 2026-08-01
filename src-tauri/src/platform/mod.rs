@@ -8,6 +8,7 @@ use tauri::{AppHandle, Emitter};
 
 pub fn normalize_text(content: &str) -> String { content.replace("\r\n", "\n").replace('\r', "\n") }
 
+#[allow(dead_code)]
 pub fn parse_hotkey(value: &str) -> Option<(bool, bool, bool, String)> {
     let mut ctrl = false; let mut shift = false; let mut alt = false; let mut key = None;
     for part in value.split('+').map(str::trim).filter(|part| !part.is_empty()) {

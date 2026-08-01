@@ -16,3 +16,20 @@ export function ruleValueIsValid(method: "threshold" | "top_n", value: number | 
 export function toggleSelectedId(selected: number[], id: number): number[] {
   return selected.includes(id) ? selected.filter((selectedId) => selectedId !== id) : [...selected, id];
 }
+
+export function validateShortcut(value: string): { valid: boolean; message: string } {
+  const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
+  if (parts.length < 2) return { valid: false, message: "快捷键至少需要一个修饰键和一个按键。" };
+  const normalized = parts.map((part) => part.toLowerCase());
+  if (new Set(normalized).size !== normalized.length) return { valid: false, message: "快捷键不能包含重复按键。" };
+  const modifiers = new Set(["ctrl", "command", "cmd", "commandorcontrol", "shift", "alt", "option"]);
+  const keyParts = normalized.filter((part) => !modifiers.has(part));
+  if (keyParts.length !== 1) return { valid: false, message: "快捷键只能包含一个主按键。" };
+  if (!parts.some((part) => modifiers.has(part.toLowerCase()))) return { valid: false, message: "快捷键必须包含修饰键。" };
+  if (!/^[a-z0-9]$/i.test(keyParts[0]) && !/^f(?:[1-9]|1[0-2])$/i.test(keyParts[0])) return { valid: false, message: "主按键必须是字母、数字或 F1-F12。" };
+  return { valid: true, message: "" };
+}
+
+export function normalizeShortcut(value: string): string {
+  return value.split("+").map((part) => { const lower = part.trim().toLowerCase(); return lower === "ctrl" || lower === "cmd" || lower === "command" || lower === "commandorcontrol" ? "CommandOrControl" : lower === "option" ? "Alt" : `${lower.charAt(0).toUpperCase()}${lower.slice(1)}`; }).join("+");
+}

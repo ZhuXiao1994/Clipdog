@@ -250,4 +250,13 @@ mod tests {
         let entries = db.list_history("2026-08-01", "").unwrap(); assert_eq!(entries.len(), 1); assert_eq!(entries[0].content, "new");
         drop(db); let _ = std::fs::remove_file(path);
     }
+
+    #[test]
+    fn persists_settings() {
+        let path = temp_database_path(); let db = Database::open(&path).unwrap(); db.initialize().unwrap();
+        assert_eq!(db.get_setting("monitoring_enabled").unwrap().as_deref(), Some("true"));
+        db.set_setting("monitoring_enabled", "false").unwrap();
+        assert_eq!(db.get_setting("monitoring_enabled").unwrap().as_deref(), Some("false"));
+        drop(db); let _ = std::fs::remove_file(path);
+    }
 }

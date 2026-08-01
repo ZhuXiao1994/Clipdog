@@ -21,4 +21,5 @@ export const api = {
   setSetting: (key: string, value: string) => invoke<void>("set_setting", { key, value }),
   onClipboardUpdated: (handler: () => void) => listen("clipboard-updated", handler),
   onPinnedUpdated: (handler: () => void) => listen("pinned-updated", handler),
+  onOpenQuick: (handler: () => void) => listen("open-quick", handler),
 };

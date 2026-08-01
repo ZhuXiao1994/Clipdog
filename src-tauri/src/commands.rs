@@ -103,6 +103,7 @@ pub fn clear_removed(state: State<'_, AppState>) -> Result<(), AppError> {
 #[tauri::command]
 pub fn set_monitoring(app: AppHandle, state: State<'_, AppState>, enabled: bool) -> Result<MonitoringState, AppError> {
     state.monitoring.store(enabled, std::sync::atomic::Ordering::Relaxed);
+    state.database.lock().map_err(|_| AppError { code: "state_error".into(), message: "database lock poisoned".into() })?.set_setting("monitoring_enabled", if enabled { "true" } else { "false" })?;
     app.emit(MONITORING_STATE_CHANGED, MonitoringState { enabled }).map_err(|error| AppError { code: "event_error".into(), message: error.to_string() })?;
     Ok(MonitoringState { enabled })
 }

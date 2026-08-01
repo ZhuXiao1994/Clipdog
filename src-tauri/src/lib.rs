@@ -14,11 +14,12 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--startup-tray".into()])))
         .setup(|app| {
-            use tauri::{Manager, menu::{MenuBuilder, MenuItemBuilder}, tray::TrayIconBuilder, WindowEvent};
+            use tauri::{Emitter, Manager, menu::{MenuBuilder, MenuItemBuilder}, tray::TrayIconBuilder, WindowEvent};
             let database_path = app.path().app_data_dir()?.join("happyclipboard.db");
             let database = storage::Database::open(database_path).map_err(|error| error.to_string())?;
             database.initialize().map_err(|error| error.to_string())?;
-            let state = commands::AppState { database: std::sync::Arc::new(std::sync::Mutex::new(database)), monitoring: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)) };
+            let monitoring_enabled = database.get_setting("monitoring_enabled").ok().flatten().map(|value| value != "false").unwrap_or(true);
+            let state = commands::AppState { database: std::sync::Arc::new(std::sync::Mutex::new(database)), monitoring: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(monitoring_enabled)) };
             app.manage(state);
             let state = app.state::<commands::AppState>();
             platform::start_from_state(app.handle().clone(), &state);
@@ -28,7 +29,8 @@ pub fn run() {
             let menu = MenuBuilder::new(app).items(&[&show, &quick, &quit]).build()?;
             TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip("Happy Clipboard").menu(&menu).on_menu_event(|app, event| {
                 match event.id().as_ref() {
-                    "show" | "quick" => { if let Some(window) = app.get_webview_window("main") { let _ = window.show(); let _ = window.set_focus(); } }
+                    "show" => { if let Some(window) = app.get_webview_window("main") { let _ = window.show(); let _ = window.set_focus(); } }
+                    "quick" => { let _ = app.emit(crate::events::OPEN_QUICK, ()); }
                     "quit" => app.exit(0),
                     _ => {}
                 }
