@@ -1,0 +1,118 @@
+use crate::domain::{ClipboardEntry, PinnedEntry, RemovedEntry};
+use rusqlite::{params, Connection};
+use std::path::{Path, PathBuf};
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub enum StorageError {
+    #[error("sqlite error: {0}")]
+    Sqlite(#[from] rusqlite::Error),
+    #[error("failed to create storage directory: {0}")]
+    Io(#[from] std::io::Error),
+}
+
+pub struct Database { path: PathBuf }
+
+impl Database {
+    pub fn open(path: impl AsRef<Path>) -> Result<Self, StorageError> {
+        let path = path.as_ref().to_path_buf();
+        if let Some(parent) = path.parent() { std::fs::create_dir_all(parent)?; }
+        Ok(Self { path })
+    }
+
+    pub fn initialize(&self) -> Result<(), StorageError> {
+        let connection = self.connection()?;
+        connection.execute_batch("PRAGMA foreign_keys = ON;
+            CREATE TABLE IF NOT EXISTS clipboard_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL, content_hash TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS idx_clipboard_created_at ON clipboard_entries(created_at);
+            CREATE INDEX IF NOT EXISTS idx_clipboard_hash ON clipboard_entries(content_hash);
+            CREATE TABLE IF NOT EXISTS pinned_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL, content_hash TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, source TEXT NOT NULL, sort_order INTEGER NOT NULL);
+            CREATE INDEX IF NOT EXISTS idx_pinned_order ON pinned_entries(sort_order, id);
+            CREATE TABLE IF NOT EXISTS removed_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL, content_hash TEXT NOT NULL, pinned_at TEXT NOT NULL, removed_at TEXT NOT NULL, source TEXT NOT NULL, reason TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS auto_rules (id INTEGER PRIMARY KEY AUTOINCREMENT, enabled INTEGER NOT NULL, period TEXT NOT NULL, method TEXT NOT NULL, threshold INTEGER, top_n INTEGER);
+            CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            INSERT OR IGNORE INTO settings(key, value) VALUES ('history_retention_days', '30'), ('selection_mode', 'checkbox'), ('monitoring_enabled', 'true'), ('main_hotkey', 'Ctrl+Shift+V'), ('pinned_hotkey', 'Ctrl+Shift+B');")?;
+        Ok(())
+    }
+
+    pub fn insert_history(&self, content: &str, hash: &str, created_at: &str) -> Result<i64, StorageError> {
+        let connection = self.connection()?;
+        connection.execute("INSERT INTO clipboard_entries(content, content_hash, created_at, updated_at) VALUES (?1, ?2, ?3, ?3)", params![content, hash, created_at])?;
+        Ok(connection.last_insert_rowid())
+    }
+
+    pub fn list_history(&self, date: &str, query: &str) -> Result<Vec<ClipboardEntry>, StorageError> {
+        let connection = self.connection()?;
+        let mut statement = connection.prepare("SELECT id, content, content_hash, created_at, updated_at FROM clipboard_entries WHERE created_at LIKE ?1 AND content LIKE ?2 ORDER BY created_at DESC, id DESC")?;
+        let rows = statement.query_map(params![format!("{date}%"), format!("%{query}%")], |row| Ok(ClipboardEntry { id: row.get(0)?, content: row.get(1)?, content_hash: row.get(2)?, created_at: row.get(3)?, updated_at: row.get(4)? }))?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn insert_pinned(&self, content: &str, hash: &str, created_at: &str, source: &str) -> Result<i64, StorageError> {
+        let connection = self.connection()?;
+        let order: i64 = connection.query_row("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM pinned_entries", [], |row| row.get(0))?;
+        connection.execute("INSERT INTO pinned_entries(content, content_hash, created_at, updated_at, source, sort_order) VALUES (?1, ?2, ?3, ?3, ?4, ?5)", params![content, hash, created_at, source, order])?;
+        Ok(connection.last_insert_rowid())
+    }
+
+    pub fn list_pinned(&self, query: &str) -> Result<Vec<PinnedEntry>, StorageError> {
+        let connection = self.connection()?;
+        let mut statement = connection.prepare("SELECT id, content, content_hash, created_at, updated_at, source, sort_order FROM pinned_entries WHERE content LIKE ?1 ORDER BY sort_order ASC, id DESC")?;
+        let rows = statement.query_map(params![format!("%{query}%")], |row| Ok(PinnedEntry { id: row.get(0)?, content: row.get(1)?, content_hash: row.get(2)?, created_at: row.get(3)?, updated_at: row.get(4)?, source: row.get(5)?, sort_order: row.get(6)? }))?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn move_pinned_to_removed(&self, id: i64, reason: &str) -> Result<(), StorageError> {
+        let mut connection = self.connection()?;
+        let transaction = connection.transaction()?;
+        let item = transaction.query_row("SELECT content, content_hash, created_at, source FROM pinned_entries WHERE id = ?1", params![id], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?, row.get::<_, String>(3)?)))?;
+        transaction.execute("INSERT INTO removed_entries(content, content_hash, pinned_at, removed_at, source, reason) VALUES (?1, ?2, ?3, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'), ?4, ?5)", params![item.0, item.1, item.2, item.3, reason])?;
+        transaction.execute("DELETE FROM pinned_entries WHERE id = ?1", params![id])?;
+        transaction.commit()?;
+        Ok(())
+    }
+
+    pub fn list_removed(&self, query: &str) -> Result<Vec<RemovedEntry>, StorageError> {
+        let connection = self.connection()?;
+        let mut statement = connection.prepare("SELECT id, content, content_hash, pinned_at, removed_at, source, reason FROM removed_entries WHERE content LIKE ?1 ORDER BY removed_at DESC, id DESC")?;
+        let rows = statement.query_map(params![format!("%{query}%")], |row| Ok(RemovedEntry { id: row.get(0)?, content: row.get(1)?, content_hash: row.get(2)?, pinned_at: row.get(3)?, removed_at: row.get(4)?, source: row.get(5)?, reason: row.get(6)? }))?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn restore_removed(&self, id: i64) -> Result<(), StorageError> {
+        let mut connection = self.connection()?;
+        let transaction = connection.transaction()?;
+        let item = transaction.query_row("SELECT content, content_hash, pinned_at, source FROM removed_entries WHERE id = ?1", params![id], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?, row.get::<_, String>(3)?)))?;
+        let order: i64 = transaction.query_row("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM pinned_entries", [], |row| row.get(0))?;
+        transaction.execute("INSERT INTO pinned_entries(content, content_hash, created_at, updated_at, source, sort_order) VALUES (?1, ?2, ?3, ?3, ?4, ?5)", params![item.0, item.1, item.2, item.3, order])?;
+        transaction.execute("DELETE FROM removed_entries WHERE id = ?1", params![id])?;
+        transaction.commit()?;
+        Ok(())
+    }
+
+    fn connection(&self) -> Result<Connection, StorageError> { Ok(Connection::open(&self.path)?) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+    fn temp_database_path() -> std::path::PathBuf { let suffix = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos(); std::env::temp_dir().join(format!("happy-clipboard-test-{suffix}.db")) }
+
+    #[test]
+    fn initializes_new_schema_and_lists_filtered_history() {
+        let path = temp_database_path(); let db = Database::open(&path).unwrap(); db.initialize().unwrap();
+        db.insert_history("alpha", "hash-a", "2026-08-01T10:00:00Z").unwrap(); db.insert_history("beta", "hash-b", "2026-08-01T11:00:00Z").unwrap();
+        let entries = db.list_history("2026-08-01", "alp").unwrap(); assert_eq!(entries.len(), 1); assert_eq!(entries[0].content, "alpha");
+        drop(db); let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn restores_removed_entry_into_pinned_entries() {
+        let path = temp_database_path(); let db = Database::open(&path).unwrap(); db.initialize().unwrap();
+        let pinned_id = db.insert_pinned("alpha", "hash-a", "2026-08-01T10:00:00Z", "manual").unwrap(); db.move_pinned_to_removed(pinned_id, "manual delete").unwrap();
+        let removed = db.list_removed("").unwrap(); assert_eq!(removed.len(), 1); db.restore_removed(removed[0].id).unwrap();
+        assert_eq!(db.list_pinned("").unwrap().len(), 1); assert!(db.list_removed("").unwrap().is_empty());
+        drop(db); let _ = std::fs::remove_file(path);
+    }
+}
