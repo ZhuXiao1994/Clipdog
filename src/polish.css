@@ -1,0 +1,18 @@
+.modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 28px; background: #1e2b2780; backdrop-filter: blur(5px); }
+.modal-card { width: min(760px, 100%); max-height: min(760px, calc(100vh - 56px)); overflow: auto; padding: 28px; border: 1px solid #e0e9e4; border-radius: 22px; background: #fbfdfc; box-shadow: 0 24px 80px #15251f38; }
+.modal-large { width: min(940px, 100%); }
+.modal-settings { width: min(820px, 100%); }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.modal-actions { display: flex; align-items: center; gap: 10px; }
+.icon-button { width: 36px; height: 36px; border: 1px solid #dbe5e0; border-radius: 50%; background: #fff; color: #71807a; font-size: 24px; line-height: 1; }
+.icon-button:hover { color: #294d40; border-color: #83ad9d; }
+.modal-body { display: grid; gap: 10px; }
+.modal-card .filters { margin-bottom: 16px; }
+.selection-tools { display: flex; align-items: center; gap: 10px; min-height: 38px; margin: -3px 0 12px; color: #82918b; font-size: 12px; }
+.selection-tools .danger, .button.danger { color: #b66e67; }
+.button:disabled { cursor: not-allowed; opacity: .45; }
+.history-select { display: inline-flex; align-items: center; gap: 5px; color: #7d8d87; }
+.history-select input { width: 14px; height: 14px; }
+.panel { min-height: 520px; }
+.entry-card { box-shadow: 0 3px 14px #2e50420a; }
+@media (max-width: 1050px) { .modal-backdrop { padding: 16px; } .modal-card { padding: 22px; } }

@@ -5,6 +5,10 @@
   "windows": ["main", "quick"],
   "permissions": [
     "core:default",
+    "core:window:allow-create",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:window:allow-close",
     "opener:default",
     "global-shortcut:default",
     "autostart:default"

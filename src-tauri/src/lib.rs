@@ -24,7 +24,7 @@ pub fn run() {
             let state = app.state::<commands::AppState>();
             platform::start_from_state(app.handle().clone(), &state);
             let show = MenuItemBuilder::with_id("show", "显示主窗口").build(app)?;
-            let quick = MenuItemBuilder::with_id("quick", "显示固定区").build(app)?;
+            let quick = MenuItemBuilder::with_id("quick", "显示常用区").build(app)?;
             let quit = MenuItemBuilder::with_id("quit", "退出").build(app)?;
             let menu = MenuBuilder::new(app).items(&[&show, &quick, &quit]).build()?;
             TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip("Happy Clipboard").menu(&menu).on_menu_event(|app, event| {
