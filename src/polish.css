@@ -65,8 +65,12 @@ html, body { height: 100%; overflow: hidden; }
 .quick-window { min-width: 0; overflow: hidden; }
 .quick-window #app { max-width: none; height: 100vh; padding: 20px; overflow: hidden; }
 .quick-window .secondary { max-width: none; }
-.quick-window .secondary-head { align-items: center; margin-bottom: 14px; }
-.quick-window .secondary-head h1 { font-size: 24px; }
+.quick-window .quick { width: 100%; }
+.quick-toolbar { display: flex; align-items: center; justify-content: space-between; min-height: 70px; margin-bottom: 14px; padding: 14px; border: 1px solid #e0e9e4; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px #31504412; }
+.quick-pin { width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: #80918a; font-size: 18px; }
+.quick-pin.is-active { color: #4f8f7c; background: #edf7f2; }
+.quick-pin:hover { background: #edf7f2; }
 .quick-window .quick-grid { min-width: 0; grid-template-columns: 1fr; gap: 8px; }
-.quick-window .quick-card { min-height: 62px; padding: 12px; font-size: 13px; }
+.quick-window .quick-card { min-height: 74px; padding: 12px; font-size: 13px; }
+.quick-window .quick-card span { margin-bottom: 6px; color: #80918a; }
 .quick-window .empty-state { min-height: 92px; }
