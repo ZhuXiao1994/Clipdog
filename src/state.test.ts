@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterEntries, filterRemoved, normalizeShortcut, ruleValueIsValid, toggleSelectedId, validateShortcut } from "./state";
+import { filterEntries, filterRemoved, hotkeyFromKeyboardEvent, normalizeShortcut, ruleValueIsValid, toggleSelectedId, validateShortcut } from "./state";
 
 describe("clipboard list filtering", () => {
   it("matches content case-insensitively and preserves order", () => {
@@ -33,5 +33,11 @@ describe("settings and recycle bin state", () => {
     expect(validateShortcut("Ctrl+Shift").valid).toBe(false);
     expect(validateShortcut("Ctrl+Ctrl+V").valid).toBe(false);
     expect(normalizeShortcut("Ctrl+Shift+V")).toBe("CommandOrControl+Shift+V");
+  });
+
+  it("records a keyboard shortcut in a readable order", () => {
+    expect(hotkeyFromKeyboardEvent({ key: "c", ctrlKey: true, shiftKey: true, altKey: false, metaKey: false })).toBe("Ctrl+Shift+C");
+    expect(hotkeyFromKeyboardEvent({ key: "F5", ctrlKey: false, shiftKey: false, altKey: true, metaKey: false })).toBe("Alt+F5");
+    expect(hotkeyFromKeyboardEvent({ key: "Shift", ctrlKey: false, shiftKey: true, altKey: false, metaKey: false })).toBeNull();
   });
 });

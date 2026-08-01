@@ -33,3 +33,10 @@ export function validateShortcut(value: string): { valid: boolean; message: stri
 export function normalizeShortcut(value: string): string {
   return value.split("+").map((part) => { const lower = part.trim().toLowerCase(); return lower === "ctrl" || lower === "cmd" || lower === "command" || lower === "commandorcontrol" ? "CommandOrControl" : lower === "option" ? "Alt" : `${lower.charAt(0).toUpperCase()}${lower.slice(1)}`; }).join("+");
 }
+
+export function hotkeyFromKeyboardEvent(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey">): string | null {
+  const modifiers = [event.ctrlKey ? "Ctrl" : "", event.metaKey ? "Command" : "", event.shiftKey ? "Shift" : "", event.altKey ? "Alt" : ""].filter(Boolean);
+  if (["Control", "Shift", "Alt", "Meta", "OS", "Command"].includes(event.key)) return null;
+  const key = event.key === " " ? "Space" : event.key.length === 1 ? event.key.toUpperCase() : event.key;
+  return [...modifiers, key].join("+");
+}
