@@ -10,15 +10,23 @@ mod services;
 mod error;
 mod events;
 mod commands;
+mod platform;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let database_path = std::env::temp_dir().join("HappyClipboard").join("happyclipboard.db");
-    let database = storage::Database::open(database_path).expect("database path must be available");
-    database.initialize().expect("database schema must initialize");
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .manage(commands::AppState { database: std::sync::Mutex::new(database) })
+        .setup(|app| {
+            use tauri::Manager;
+            let database_path = app.path().app_data_dir()?.join("happyclipboard.db");
+            let database = storage::Database::open(database_path).map_err(|error| error.to_string())?;
+            database.initialize().map_err(|error| error.to_string())?;
+            let state = commands::AppState { database: std::sync::Arc::new(std::sync::Mutex::new(database)), monitoring: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)) };
+            app.manage(state);
+            let state = app.state::<commands::AppState>();
+            platform::start_from_state(app.handle().clone(), &state);
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             greet,
             commands::list_history,

@@ -4,7 +4,7 @@ use crate::storage::Database;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 
-pub struct AppState { pub database: std::sync::Mutex<Database> }
+pub struct AppState { pub database: std::sync::Arc<std::sync::Mutex<Database>>, pub monitoring: std::sync::Arc<std::sync::atomic::AtomicBool> }
 
 #[tauri::command]
 pub fn list_history(state: State<'_, AppState>, date: String, query: String) -> Result<impl Serialize, AppError> {
@@ -59,7 +59,8 @@ pub fn restore_removed(state: State<'_, AppState>, id: i64) -> Result<(), AppErr
 }
 
 #[tauri::command]
-pub fn set_monitoring(app: AppHandle, enabled: bool) -> Result<MonitoringState, AppError> {
+pub fn set_monitoring(app: AppHandle, state: State<'_, AppState>, enabled: bool) -> Result<MonitoringState, AppError> {
+    state.monitoring.store(enabled, std::sync::atomic::Ordering::Relaxed);
     app.emit(MONITORING_STATE_CHANGED, MonitoringState { enabled }).map_err(|error| AppError { code: "event_error".into(), message: error.to_string() })?;
     Ok(MonitoringState { enabled })
 }
