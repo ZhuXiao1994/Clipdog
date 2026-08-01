@@ -48,4 +48,15 @@
 .button-danger { color: #b66e67; border-color: #efd5d0; background: #fff9f7; }
 .button-danger:hover { border-color: #d99c93; }
 body { min-width: 1100px; }
+.App { overflow: hidden; }
+html, body { height: 100%; overflow: hidden; }
+#app { height: 100vh; overflow: hidden; }
+.modal-settings { max-height: calc(100vh - 32px); overflow: hidden; }
+.modal-settings .settings-card { max-height: calc(100vh - 170px); overflow: auto; }
+.date-field, .search-field { font-size: 14px; }
+.date-field input, .search-field input { font-size: 15px; min-height: 44px; }
+.table-head { min-height: 46px; font-size: 14px; }
+.table-row { min-height: 62px; font-size: 15px; }
+.table-row .muted { font-size: 13px; }
+.table-row p { line-height: 1.5; }
 @media (max-width: 1200px) { .columns { height: calc(100vh - 180px); } .table-head, .table-row { grid-template-columns: 40px 135px minmax(240px, 1fr); } }
