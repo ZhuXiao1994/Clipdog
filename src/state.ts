@@ -19,6 +19,7 @@ export function toggleSelectedId(selected: number[], id: number): number[] {
 
 export function validateShortcut(value: string): { valid: boolean; message: string } {
   const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
+  if (!parts.length) return { valid: true, message: "" };
   if (parts.length < 2) return { valid: false, message: "快捷键至少需要一个修饰键和一个按键。" };
   const normalized = parts.map((part) => part.toLowerCase());
   if (new Set(normalized).size !== normalized.length) return { valid: false, message: "快捷键不能包含重复按键。" };
