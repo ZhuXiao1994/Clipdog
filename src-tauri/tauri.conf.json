@@ -14,9 +14,9 @@
     "windows": [
       {
         "title": "Happy Clipboard",
-        "width": 1280,
+        "width": 1500,
         "height": 800,
-        "minWidth": 900,
+        "minWidth": 1100,
         "minHeight": 620
       }
     ],
