@@ -11,8 +11,10 @@ mod platform;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--startup-tray".into()])))
         .setup(|app| {
-            use tauri::Manager;
+            use tauri::{Manager, menu::{MenuBuilder, MenuItemBuilder}, tray::TrayIconBuilder, WindowEvent};
             let database_path = app.path().app_data_dir()?.join("happyclipboard.db");
             let database = storage::Database::open(database_path).map_err(|error| error.to_string())?;
             database.initialize().map_err(|error| error.to_string())?;
@@ -20,15 +22,36 @@ pub fn run() {
             app.manage(state);
             let state = app.state::<commands::AppState>();
             platform::start_from_state(app.handle().clone(), &state);
+            let show = MenuItemBuilder::with_id("show", "显示主窗口").build(app)?;
+            let quick = MenuItemBuilder::with_id("quick", "显示固定区").build(app)?;
+            let quit = MenuItemBuilder::with_id("quit", "退出").build(app)?;
+            let menu = MenuBuilder::new(app).items(&[&show, &quick, &quit]).build()?;
+            TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip("Happy Clipboard").menu(&menu).on_menu_event(|app, event| {
+                match event.id().as_ref() {
+                    "show" | "quick" => { if let Some(window) = app.get_webview_window("main") { let _ = window.show(); let _ = window.set_focus(); } }
+                    "quit" => app.exit(0),
+                    _ => {}
+                }
+            }).build(app)?;
+            if let Some(window) = app.get_webview_window("main") {
+                let window_for_event = window.clone();
+                window.on_window_event(move |event| { if let WindowEvent::CloseRequested { api, .. } = event { api.prevent_close(); let _ = window_for_event.hide(); } });
+                if std::env::args().any(|argument| argument == "--startup-tray") { let _ = window.hide(); }
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::list_history,
             commands::list_pinned,
             commands::list_removed,
+            commands::list_rules,
+            commands::save_rules,
             commands::create_pinned,
             commands::copy_text,
             commands::delete_pinned,
+            commands::update_pinned,
+            commands::delete_history,
+            commands::reorder_pinned,
             commands::restore_removed,
             commands::get_setting,
             commands::set_setting,

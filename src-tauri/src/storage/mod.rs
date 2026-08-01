@@ -48,11 +48,72 @@ impl Database {
         Ok(rows.collect::<Result<Vec<_>, _>>()?)
     }
 
+    pub fn history_count(&self, hash: &str, since: &str) -> Result<i64, StorageError> {
+        let connection = self.connection()?;
+        Ok(connection.query_row("SELECT COUNT(*) FROM clipboard_entries WHERE content_hash = ?1 AND created_at >= ?2", params![hash, since], |row| row.get(0))?)
+    }
+
+    pub fn top_hashes(&self, since: &str, limit: i64) -> Result<Vec<String>, StorageError> {
+        let connection = self.connection()?;
+        let mut statement = connection.prepare("SELECT content_hash FROM clipboard_entries WHERE created_at >= ?1 GROUP BY content_hash ORDER BY COUNT(*) DESC, content_hash ASC LIMIT ?2")?;
+        let rows = statement.query_map(params![since, limit], |row| row.get(0))?;
+        Ok(rows.collect::<Result<Vec<String>, _>>()?)
+    }
+
+    pub fn list_rules(&self) -> Result<Vec<crate::domain::AutoRule>, StorageError> {
+        let connection = self.connection()?;
+        let mut statement = connection.prepare("SELECT id, enabled, period, method, threshold, top_n FROM auto_rules ORDER BY id ASC")?;
+        let rows = statement.query_map([], |row| {
+            let period = match row.get::<_, String>(2)?.as_str() { "weekly" => crate::domain::RulePeriod::Weekly, "monthly" => crate::domain::RulePeriod::Monthly, _ => crate::domain::RulePeriod::Daily };
+            let method = match row.get::<_, String>(3)?.as_str() { "top_n" => crate::domain::RuleMethod::TopN, _ => crate::domain::RuleMethod::Threshold };
+            Ok(crate::domain::AutoRule { id: row.get(0)?, enabled: row.get::<_, i64>(1)? != 0, period, method, threshold: row.get(4)?, top_n: row.get(5)? })
+        })?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn save_rules(&self, rules: &[crate::domain::AutoRule]) -> Result<(), StorageError> {
+        let mut connection = self.connection()?;
+        let transaction = connection.transaction()?;
+        transaction.execute("DELETE FROM auto_rules", [])?;
+        for rule in rules {
+            let period = match rule.period { crate::domain::RulePeriod::Daily => "daily", crate::domain::RulePeriod::Weekly => "weekly", crate::domain::RulePeriod::Monthly => "monthly" };
+            let method = match rule.method { crate::domain::RuleMethod::Threshold => "threshold", crate::domain::RuleMethod::TopN => "top_n" };
+            transaction.execute("INSERT INTO auto_rules(enabled, period, method, threshold, top_n) VALUES (?1, ?2, ?3, ?4, ?5)", params![rule.enabled as i64, period, method, rule.threshold, rule.top_n])?;
+        }
+        transaction.commit()?;
+        Ok(())
+    }
+
+    pub fn is_hash_pinned(&self, hash: &str) -> Result<bool, StorageError> {
+        let connection = self.connection()?;
+        Ok(connection.query_row("SELECT EXISTS(SELECT 1 FROM pinned_entries WHERE content_hash = ?1)", params![hash], |row| row.get::<_, i64>(0))? != 0)
+    }
+
     pub fn insert_pinned(&self, content: &str, hash: &str, created_at: &str, source: &str) -> Result<i64, StorageError> {
         let connection = self.connection()?;
         let order: i64 = connection.query_row("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM pinned_entries", [], |row| row.get(0))?;
         connection.execute("INSERT INTO pinned_entries(content, content_hash, created_at, updated_at, source, sort_order) VALUES (?1, ?2, ?3, ?3, ?4, ?5)", params![content, hash, created_at, source, order])?;
         Ok(connection.last_insert_rowid())
+    }
+
+    pub fn update_pinned(&self, id: i64, content: &str, hash: &str, updated_at: &str) -> Result<(), StorageError> {
+        let connection = self.connection()?;
+        connection.execute("UPDATE pinned_entries SET content = ?1, content_hash = ?2, updated_at = ?3 WHERE id = ?4", params![content, hash, updated_at, id])?;
+        Ok(())
+    }
+
+    pub fn update_pinned_sort_orders(&self, orders: &[(i64, i64)]) -> Result<(), StorageError> {
+        let mut connection = self.connection()?;
+        let transaction = connection.transaction()?;
+        for (id, order) in orders { transaction.execute("UPDATE pinned_entries SET sort_order = ?1 WHERE id = ?2", params![order, id])?; }
+        transaction.commit()?;
+        Ok(())
+    }
+
+    pub fn delete_history(&self, id: i64) -> Result<(), StorageError> {
+        let connection = self.connection()?;
+        connection.execute("DELETE FROM clipboard_entries WHERE id = ?1", params![id])?;
+        Ok(())
     }
 
     pub fn list_pinned(&self, query: &str) -> Result<Vec<PinnedEntry>, StorageError> {
@@ -124,6 +185,28 @@ mod tests {
         let pinned_id = db.insert_pinned("alpha", "hash-a", "2026-08-01T10:00:00Z", "manual").unwrap(); db.move_pinned_to_removed(pinned_id, "manual delete").unwrap();
         let removed = db.list_removed("").unwrap(); assert_eq!(removed.len(), 1); db.restore_removed(removed[0].id).unwrap();
         assert_eq!(db.list_pinned("").unwrap().len(), 1); assert!(db.list_removed("").unwrap().is_empty());
+        drop(db); let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn counts_history_and_returns_top_hashes() {
+        let path = temp_database_path(); let db = Database::open(&path).unwrap(); db.initialize().unwrap();
+        db.insert_history("a", "hash-a", "2026-08-01T10:00:00Z").unwrap();
+        db.insert_history("b", "hash-a", "2026-08-01T11:00:00Z").unwrap();
+        db.insert_history("c", "hash-b", "2026-08-01T12:00:00Z").unwrap();
+        assert_eq!(db.history_count("hash-a", "2026-08-01T00:00:00Z").unwrap(), 2);
+        assert_eq!(db.top_hashes("2026-08-01T00:00:00Z", 1).unwrap(), vec!["hash-a"]);
+        drop(db); let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn updates_pinned_content_and_sort_order() {
+        let path = temp_database_path(); let db = Database::open(&path).unwrap(); db.initialize().unwrap();
+        let first = db.insert_pinned("first", "hash-1", "2026-08-01T10:00:00Z", "manual").unwrap();
+        let second = db.insert_pinned("second", "hash-2", "2026-08-01T11:00:00Z", "manual").unwrap();
+        db.update_pinned(first, "edited", "hash-e", "2026-08-01T12:00:00Z").unwrap();
+        db.update_pinned_sort_orders(&[(second, 0), (first, 1)]).unwrap();
+        let items = db.list_pinned("").unwrap(); assert_eq!(items[0].id, second); assert_eq!(items[1].content, "edited");
         drop(db); let _ = std::fs::remove_file(path);
     }
 }

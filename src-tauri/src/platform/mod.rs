@@ -1,6 +1,6 @@
 use crate::commands::AppState;
 use crate::events::{CLIPBOARD_UPDATED, PINNED_UPDATED};
-use crate::services::ClipboardService;
+use crate::services::{ClipboardService, RuleService};
 use std::sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -29,6 +29,7 @@ pub fn start_clipboard_monitor(app: AppHandle, state: Arc<Mutex<crate::storage::
                         if let Ok(database) = state.lock() {
                             let now = now_string();
                             if ClipboardService::record_text(&database, &text, &now).is_ok() {
+                                let _ = RuleService::apply(&database, &text, &crate::domain::hash_text(&text), &now);
                                 let _ = app.emit(CLIPBOARD_UPDATED, ());
                                 let _ = app.emit(PINNED_UPDATED, ());
                             }

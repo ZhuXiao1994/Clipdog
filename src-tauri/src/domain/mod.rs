@@ -2,9 +2,11 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
 pub enum RulePeriod { Daily, Weekly, Monthly }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
 pub enum RuleMethod { Threshold, TopN }
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
