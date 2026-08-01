@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterEntries, filterRemoved, ruleValueIsValid } from "./state";
+import { filterEntries, filterRemoved, ruleValueIsValid, toggleSelectedId } from "./state";
 
 describe("clipboard list filtering", () => {
   it("matches content case-insensitively and preserves order", () => {
@@ -20,5 +20,11 @@ describe("settings and recycle bin state", () => {
   it("requires a positive integer rule value", () => {
     expect(ruleValueIsValid("threshold", 3)).toBe(true);
     expect(ruleValueIsValid("top_n", 0)).toBe(false);
+  });
+
+  it("toggles selected history ids without duplicates", () => {
+    expect(toggleSelectedId([], 4)).toEqual([4]);
+    expect(toggleSelectedId([4, 7], 4)).toEqual([7]);
+    expect(toggleSelectedId([4, 7], 9)).toEqual([4, 7, 9]);
   });
 });

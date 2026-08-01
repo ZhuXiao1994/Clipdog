@@ -12,3 +12,7 @@ export function filterRemoved<T extends { content: string; reason: string }>(ent
 export function ruleValueIsValid(method: "threshold" | "top_n", value: number | null): boolean {
   return Number.isInteger(value) && (value ?? 0) > 0 && (method === "threshold" || method === "top_n");
 }
+
+export function toggleSelectedId(selected: number[], id: number): number[] {
+  return selected.includes(id) ? selected.filter((selectedId) => selectedId !== id) : [...selected, id];
+}
