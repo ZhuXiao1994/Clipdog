@@ -27,6 +27,7 @@
 .table-scroll { min-height: 0; overflow: auto; border: 1px solid #e7eeea; border-radius: 12px; background: #fff; }
 .data-table { min-width: 680px; }
 .table-head, .table-row { display: grid; grid-template-columns: 48px 170px minmax(300px, 1fr); align-items: center; gap: 10px; padding: 0 14px; }
+.pinned-table .table-head, .pinned-table .table-row { grid-template-columns: 48px 170px 110px minmax(300px, 1fr); }
 .table-head { position: sticky; top: 0; z-index: 1; min-height: 38px; color: #71817a; background: #f1f7f4; font-size: 12px; font-weight: 700; border-bottom: 1px solid #e1ece6; }
 .table-row { min-height: 52px; border-bottom: 1px solid #edf2ef; color: #30413b; font-size: 13px; }
 .table-row:last-child { border-bottom: 0; }
@@ -60,3 +61,4 @@ html, body { height: 100%; overflow: hidden; }
 .table-row .muted { font-size: 13px; }
 .table-row p { line-height: 1.5; }
 @media (max-width: 1200px) { .columns { height: calc(100vh - 180px); } .table-head, .table-row { grid-template-columns: 40px 135px minmax(240px, 1fr); } }
+@media (max-width: 1200px) { .pinned-table .table-head, .pinned-table .table-row { grid-template-columns: 40px 135px 95px minmax(240px, 1fr); } }
