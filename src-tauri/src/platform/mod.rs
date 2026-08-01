@@ -19,6 +19,11 @@ pub fn parse_hotkey(value: &str) -> Option<(bool, bool, bool, String)> {
 pub fn start_clipboard_monitor(app: AppHandle, state: Arc<Mutex<crate::storage::Database>>, monitoring: Arc<AtomicBool>) {
     thread::spawn(move || {
         let Ok(mut clipboard) = arboard::Clipboard::new() else { return; };
+        if let Ok(database) = state.lock() {
+            let now = now_string();
+            let retention_days = database.get_setting("history_retention_days").ok().flatten().and_then(|value| value.parse::<i64>().ok()).filter(|days| *days > 0).unwrap_or(30);
+            let _ = database.delete_history_before(&retention_cutoff(&now, retention_days));
+        }
         let mut last_text = String::new();
         loop {
             if monitoring.load(Ordering::Relaxed) {
@@ -29,6 +34,8 @@ pub fn start_clipboard_monitor(app: AppHandle, state: Arc<Mutex<crate::storage::
                         if let Ok(database) = state.lock() {
                             let now = now_string();
                             if ClipboardService::record_text(&database, &text, &now).is_ok() {
+                                let retention_days = database.get_setting("history_retention_days").ok().flatten().and_then(|value| value.parse::<i64>().ok()).filter(|days| *days > 0).unwrap_or(30);
+                                let _ = database.delete_history_before(&retention_cutoff(&now, retention_days));
                                 let _ = RuleService::apply(&database, &text, &crate::domain::hash_text(&text), &now);
                                 let _ = app.emit(CLIPBOARD_UPDATED, ());
                                 let _ = app.emit(PINNED_UPDATED, ());
@@ -46,6 +53,10 @@ fn now_string() -> String {
     chrono::Utc::now().to_rfc3339()
 }
 
+fn retention_cutoff(now: &str, days: i64) -> String {
+    chrono::DateTime::parse_from_rfc3339(now).map(|value| (value - chrono::Duration::days(days)).to_rfc3339()).unwrap_or_else(|_| now.to_string())
+}
+
 pub fn start_from_state(app: AppHandle, state: &AppState) { start_clipboard_monitor(app, state.database.clone(), state.monitoring.clone()); }
 
 #[cfg(test)]
@@ -55,4 +66,6 @@ mod tests {
     fn normalizes_clipboard_text_without_changing_content() { assert_eq!(normalize_text(" hello\r\n"), " hello\n"); }
     #[test]
     fn parses_supported_hotkey_parts() { assert_eq!(parse_hotkey("Ctrl+Shift+V"), Some((true, true, false, "V".to_string()))); assert_eq!(parse_hotkey("invalid"), None); }
+    #[test]
+    fn calculates_history_retention_cutoff() { assert_eq!(retention_cutoff("2026-08-01T10:00:00+00:00", 30), "2026-07-02T10:00:00+00:00"); }
 }

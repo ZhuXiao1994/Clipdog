@@ -116,6 +116,12 @@ impl Database {
         Ok(())
     }
 
+    pub fn delete_history_before(&self, cutoff: &str) -> Result<(), StorageError> {
+        let connection = self.connection()?;
+        connection.execute("DELETE FROM clipboard_entries WHERE created_at < ?1", params![cutoff])?;
+        Ok(())
+    }
+
     pub fn list_pinned(&self, query: &str) -> Result<Vec<PinnedEntry>, StorageError> {
         let connection = self.connection()?;
         let mut statement = connection.prepare("SELECT id, content, content_hash, created_at, updated_at, source, sort_order FROM pinned_entries WHERE content LIKE ?1 ORDER BY sort_order ASC, id DESC")?;
@@ -232,6 +238,16 @@ mod tests {
         let removed = db.list_removed("").unwrap(); assert_eq!(removed.len(), 2);
         db.delete_removed(removed[0].id).unwrap(); assert_eq!(db.list_removed("").unwrap().len(), 1);
         db.clear_removed().unwrap(); assert!(db.list_removed("").unwrap().is_empty());
+        drop(db); let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn removes_history_older_than_cutoff() {
+        let path = temp_database_path(); let db = Database::open(&path).unwrap(); db.initialize().unwrap();
+        db.insert_history("old", "hash-old", "2026-07-01T10:00:00Z").unwrap();
+        db.insert_history("new", "hash-new", "2026-08-01T10:00:00Z").unwrap();
+        db.delete_history_before("2026-08-01T00:00:00Z").unwrap();
+        let entries = db.list_history("2026-08-01", "").unwrap(); assert_eq!(entries.len(), 1); assert_eq!(entries[0].content, "new");
         drop(db); let _ = std::fs::remove_file(path);
     }
 }
