@@ -42,8 +42,7 @@ pub fn start_clipboard_monitor(app: AppHandle, state: Arc<Mutex<crate::storage::
 }
 
 fn now_string() -> String {
-    let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|value| value.as_secs()).unwrap_or_default();
-    format!("unix:{seconds}")
+    chrono::Utc::now().to_rfc3339()
 }
 
 pub fn start_from_state(app: AppHandle, state: &AppState) { start_clipboard_monitor(app, state.database.clone(), state.monitoring.clone()); }
