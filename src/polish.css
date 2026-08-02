@@ -57,6 +57,10 @@
 .contact-details p { overflow-wrap: anywhere; }
 .contact-details span { color: #5b9181; }
 .contact-qr { display: block; width: 180px; max-width: 100%; height: auto; border: 1px solid #e5ebe7; border-radius: 12px; }
+.contact-qr { cursor: zoom-in; }
+.qr-lightbox { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 32px; background: #15251fcc; backdrop-filter: blur(6px); }
+.qr-lightbox img { display: block; width: min(620px, 90vw); max-height: 90vh; object-fit: contain; border-radius: 18px; background: #fff; box-shadow: 0 24px 80px #0008; }
+.qr-lightbox-close { position: absolute; top: 24px; right: 24px; z-index: 1; background: #fff; }
 .button-danger { color: #b66e67; border-color: #efd5d0; background: #fff9f7; }
 .button-danger:hover { border-color: #d99c93; }
 body { min-width: 1100px; }
