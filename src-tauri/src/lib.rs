@@ -27,7 +27,7 @@ pub fn run() {
             let quick = MenuItemBuilder::with_id("quick", "显示常用区").build(app)?;
             let quit = MenuItemBuilder::with_id("quit", "退出").build(app)?;
             let menu = MenuBuilder::new(app).items(&[&show, &quick, &quit]).build()?;
-            TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip("Happy Clipboard").menu(&menu).on_menu_event(|app, event| {
+            TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip("剪切板助手").menu(&menu).on_menu_event(|app, event| {
                 match event.id().as_ref() {
                     "show" => { if let Some(window) = app.get_webview_window("main") { let _ = window.show(); let _ = window.set_focus(); } }
                     "quick" => { let _ = app.emit(crate::events::OPEN_QUICK, ()); }
