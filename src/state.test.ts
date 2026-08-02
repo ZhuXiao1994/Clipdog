@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contentTitle } from "./views/main-view";
-import { filterEntries, filterRemoved, hotkeyFromKeyboardEvent, normalizeShortcut, ruleValueIsValid, toggleSelectedId, validateShortcut } from "./state";
+import { copySelectedContent, filterEntries, filterRemoved, hotkeyFromKeyboardEvent, normalizeShortcut, ruleValueIsValid, toggleSelectedId, validateShortcut } from "./state";
 
 describe("clipboard list filtering", () => {
   it("matches content case-insensitively and preserves order", () => {
@@ -27,6 +27,10 @@ describe("settings and recycle bin state", () => {
     expect(toggleSelectedId([], 4)).toEqual([4]);
     expect(toggleSelectedId([4, 7], 4)).toEqual([7]);
     expect(toggleSelectedId([4, 7], 9)).toEqual([4, 7, 9]);
+  });
+
+  it("copies selected entries in their current list order", () => {
+    expect(copySelectedContent([{ id: 1, content: "first" }, { id: 2, content: "second" }, { id: 3, content: "third" }], [3, 1])).toBe("first\nthird");
   });
 
   it("validates shortcuts and normalizes platform-neutral modifiers", () => {

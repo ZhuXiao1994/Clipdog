@@ -17,6 +17,10 @@ export function toggleSelectedId(selected: number[], id: number): number[] {
   return selected.includes(id) ? selected.filter((selectedId) => selectedId !== id) : [...selected, id];
 }
 
+export function copySelectedContent<T extends { id: number; content: string }>(entries: T[], selectedIds: number[]): string {
+  return entries.filter((entry) => selectedIds.includes(entry.id)).map((entry) => entry.content).join("\n");
+}
+
 export function validateShortcut(value: string): { valid: boolean; message: string } {
   const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
   if (!parts.length) return { valid: true, message: "" };
