@@ -21,6 +21,10 @@ export function copySelectedContent<T extends { id: number; content: string }>(e
   return entries.filter((entry) => selectedIds.includes(entry.id)).map((entry) => entry.content).join("\n");
 }
 
+export function copySelectedGroups<T extends { id: number; content: string }>(groups: Array<{ entries: T[]; selectedIds: number[] }>): string {
+  return groups.map((group) => copySelectedContent(group.entries, group.selectedIds)).filter(Boolean).join("\n");
+}
+
 export function isCopySelectionShortcut(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey">): boolean {
   return event.key.toLowerCase() === "c" && (event.ctrlKey || event.metaKey);
 }

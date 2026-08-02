@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contentTitle } from "./views/main-view";
-import { copySelectedContent, filterEntries, filterRemoved, hotkeyFromKeyboardEvent, isCopySelectionShortcut, normalizeShortcut, ruleValueIsValid, toggleSelectedId, validateShortcut } from "./state";
+import { copySelectedContent, copySelectedGroups, filterEntries, filterRemoved, hotkeyFromKeyboardEvent, isCopySelectionShortcut, normalizeShortcut, ruleValueIsValid, toggleSelectedId, validateShortcut } from "./state";
 
 describe("clipboard list filtering", () => {
   it("matches content case-insensitively and preserves order", () => {
@@ -31,6 +31,13 @@ describe("settings and recycle bin state", () => {
 
   it("copies selected entries in their current list order", () => {
     expect(copySelectedContent([{ id: 1, content: "first" }, { id: 2, content: "second" }, { id: 3, content: "third" }], [3, 1])).toBe("first\nthird");
+  });
+
+  it("combines selected content from both panels", () => {
+    expect(copySelectedGroups([
+      { entries: [{ id: 1, content: "history" }], selectedIds: [1] },
+      { entries: [{ id: 2, content: "frequent" }], selectedIds: [2] },
+    ])).toBe("history\nfrequent");
   });
 
   it("recognizes copy shortcuts on both Windows and macOS", () => {
