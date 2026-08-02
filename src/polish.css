@@ -32,12 +32,14 @@
 .table-row { min-height: 52px; border-bottom: 1px solid #edf2ef; color: #30413b; font-size: 13px; }
 .table-row:last-child { border-bottom: 0; }
 .table-row:hover { background: #f7fbf9; }
+.table-row.is-selected { background: #e8f4ef; box-shadow: inset 3px 0 0 #5b9181; }
 .table-row p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .table-selection, .table-meta, .table-content { min-width: 0; text-align: center; }
 .table-content { display: block; }
 .table-row input[type="checkbox"] { width: 15px; height: 15px; }
 .table-row .muted { color: #84938d; font-size: 11px; }
 .pinned-row { cursor: grab; }
+.table-row[data-history-select-row], .table-row[data-pinned-select-row] { cursor: pointer; }
 .panel-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 58px; padding-top: 12px; }
 .footer-actions { display: flex; gap: 9px; }
 .footer-status { color: #82918b; font-size: 12px; white-space: nowrap; }
