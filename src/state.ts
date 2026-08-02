@@ -21,6 +21,10 @@ export function copySelectedContent<T extends { id: number; content: string }>(e
   return entries.filter((entry) => selectedIds.includes(entry.id)).map((entry) => entry.content).join("\n");
 }
 
+export function isCopySelectionShortcut(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey">): boolean {
+  return event.key.toLowerCase() === "c" && (event.ctrlKey || event.metaKey);
+}
+
 export function validateShortcut(value: string): { valid: boolean; message: string } {
   const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
   if (!parts.length) return { valid: true, message: "" };
