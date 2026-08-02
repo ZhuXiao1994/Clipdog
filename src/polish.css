@@ -24,10 +24,10 @@
 .date-field { flex: 0 0 160px; }
 .date-field input, .search-field input { flex: 1; }
 .search-field.full { display: flex; }
-.table-scroll { min-height: 0; overflow: auto; border: 1px solid #e7eeea; border-radius: 12px; background: #fff; }
-.data-table { min-width: 680px; }
-.table-head, .table-row { display: grid; grid-template-columns: 48px 170px minmax(300px, 1fr); align-items: center; gap: 10px; padding: 0 14px; }
-.pinned-table .table-head, .pinned-table .table-row { grid-template-columns: 48px 170px 110px minmax(300px, 1fr); }
+.table-scroll { min-height: 0; overflow-y: auto; overflow-x: hidden; border: 1px solid #e7eeea; border-radius: 12px; background: #fff; }
+.data-table { width: 100%; min-width: 0; }
+.table-head, .table-row { display: grid; grid-template-columns: 48px 170px minmax(0, 1fr); align-items: center; gap: 10px; padding: 0 14px; }
+.pinned-table .table-head, .pinned-table .table-row { grid-template-columns: 48px 170px 110px minmax(0, 1fr); }
 .table-head { position: sticky; top: 0; z-index: 1; min-height: 38px; color: #71817a; background: #f1f7f4; font-size: 12px; font-weight: 700; border-bottom: 1px solid #e1ece6; text-align: center; }
 .table-row { min-height: 52px; border-bottom: 1px solid #edf2ef; color: #30413b; font-size: 13px; }
 .table-row:last-child { border-bottom: 0; }
@@ -65,8 +65,8 @@ html, body { height: 100%; overflow: hidden; }
 .table-row { min-height: 62px; font-size: 15px; }
 .table-row .muted { font-size: 13px; }
 .table-row p { line-height: 1.5; }
-@media (max-width: 1200px) { .columns { height: calc(100vh - 180px); } .table-head, .table-row { grid-template-columns: 40px 135px minmax(240px, 1fr); } }
-@media (max-width: 1200px) { .pinned-table .table-head, .pinned-table .table-row { grid-template-columns: 40px 135px 95px minmax(240px, 1fr); } }
+@media (max-width: 1200px) { .columns { height: calc(100vh - 180px); } .table-head, .table-row { grid-template-columns: 40px 135px minmax(0, 1fr); } }
+@media (max-width: 1200px) { .pinned-table .table-head, .pinned-table .table-row { grid-template-columns: 40px 135px 95px minmax(0, 1fr); } }
 .quick-window { min-width: 0; overflow: hidden; }
 .quick-window #app { max-width: none; height: 100vh; padding: 20px; overflow: hidden; }
 .quick-window .secondary { max-width: none; }
@@ -79,5 +79,5 @@ html, body { height: 100%; overflow: hidden; }
 .quick-window .quick-card span { margin-bottom: 6px; color: #80918a; }
 .quick-window .empty-state { min-height: 92px; }
 .shortcut-selection .table-head > span:first-child, .shortcut-selection .table-row > .table-selection { display: none; }
-.shortcut-selection .history-table .table-head, .shortcut-selection .history-table .table-row { grid-template-columns: 170px minmax(300px, 1fr); }
-.shortcut-selection .pinned-table .table-head, .shortcut-selection .pinned-table .table-row { grid-template-columns: 170px 110px minmax(300px, 1fr); }
+.shortcut-selection .history-table .table-head, .shortcut-selection .history-table .table-row { grid-template-columns: 170px minmax(0, 1fr); }
+.shortcut-selection .pinned-table .table-head, .shortcut-selection .pinned-table .table-row { grid-template-columns: 170px 110px minmax(0, 1fr); }

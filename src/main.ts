@@ -20,7 +20,13 @@ async function openQuickWindow() {
   try {
     const existing = await WebviewWindow.getByLabel("quick");
     if (existing) { await existing.show(); await existing.setFocus(); return; }
-    const quick = new WebviewWindow("quick", { url: "index.html?quick=1", title: "常用区快窗", width: 380, height: 600, minWidth: 320, minHeight: 420, resizable: true, focus: true, alwaysOnTop: true });
+    const mainWindow = getCurrentWindow();
+    const [mainPosition, mainSize, scaleFactor] = await Promise.all([mainWindow.outerPosition(), mainWindow.outerSize(), mainWindow.scaleFactor()]);
+    const quickWidth = 380;
+    const quickHeight = 600;
+    const quickX = Math.round((mainPosition.x + (mainSize.width - quickWidth * scaleFactor) / 2) / scaleFactor);
+    const quickY = Math.round((mainPosition.y + (mainSize.height - quickHeight * scaleFactor) / 2) / scaleFactor);
+    const quick = new WebviewWindow("quick", { url: "index.html?quick=1", title: "常用区快窗", x: quickX, y: quickY, width: quickWidth, height: quickHeight, minWidth: 320, minHeight: 420, resizable: true, focus: true, alwaysOnTop: true });
     quick.once("tauri://error", (event) => { state.statusMessage = `常用区快窗打开失败：${String(event.payload)}`; render(); });
   } catch (error) { state.statusMessage = `常用区快窗打开失败：${String(error)}`; render(); }
 }
