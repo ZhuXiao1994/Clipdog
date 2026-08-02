@@ -17,6 +17,21 @@ export function toggleSelectedId(selected: number[], id: number): number[] {
   return selected.includes(id) ? selected.filter((selectedId) => selectedId !== id) : [...selected, id];
 }
 
+export function selectIdsByPointer(order: number[], selected: number[], id: number, modifiers: Pick<MouseEvent, "ctrlKey" | "metaKey" | "shiftKey">): number[] {
+  const index = order.indexOf(id);
+  if (index < 0) return selected;
+  if (modifiers.shiftKey && selected.length) {
+    const anchor = order.indexOf(selected[selected.length - 1]);
+    if (anchor >= 0) {
+      const start = Math.min(anchor, index);
+      const end = Math.max(anchor, index);
+      return order.slice(start, end + 1);
+    }
+  }
+  if (modifiers.ctrlKey || modifiers.metaKey) return toggleSelectedId(selected, id);
+  return [id];
+}
+
 export function copySelectedContent<T extends { id: number; content: string }>(entries: T[], selectedIds: number[]): string {
   return entries.filter((entry) => selectedIds.includes(entry.id)).map((entry) => entry.content).join("\n");
 }

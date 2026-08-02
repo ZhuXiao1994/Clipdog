@@ -77,3 +77,6 @@ html, body { height: 100%; overflow: hidden; }
 .quick-window .quick-card { min-height: 74px; padding: 12px; font-size: 13px; }
 .quick-window .quick-card span { margin-bottom: 6px; color: #80918a; }
 .quick-window .empty-state { min-height: 92px; }
+.shortcut-selection .table-head > span:first-child, .shortcut-selection .table-row > .table-selection { display: none; }
+.shortcut-selection .history-table .table-head, .shortcut-selection .history-table .table-row { grid-template-columns: 170px minmax(300px, 1fr); }
+.shortcut-selection .pinned-table .table-head, .shortcut-selection .pinned-table .table-row { grid-template-columns: 170px 110px minmax(300px, 1fr); }

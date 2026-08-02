@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contentTitle } from "./views/main-view";
-import { copySelectedContent, copySelectedGroups, filterEntries, filterRemoved, hotkeyFromKeyboardEvent, isCopySelectionShortcut, normalizeShortcut, ruleValueIsValid, toggleSelectedId, validateShortcut } from "./state";
+import { copySelectedContent, copySelectedGroups, filterEntries, filterRemoved, hotkeyFromKeyboardEvent, isCopySelectionShortcut, normalizeShortcut, ruleValueIsValid, selectIdsByPointer, toggleSelectedId, validateShortcut } from "./state";
 
 describe("clipboard list filtering", () => {
   it("matches content case-insensitively and preserves order", () => {
@@ -38,6 +38,13 @@ describe("settings and recycle bin state", () => {
       { entries: [{ id: 1, content: "history" }], selectedIds: [1] },
       { entries: [{ id: 2, content: "frequent" }], selectedIds: [2] },
     ])).toBe("history\nfrequent");
+  });
+
+  it("supports single, ctrl, and shift selection", () => {
+    const order = [1, 2, 3, 4, 5];
+    expect(selectIdsByPointer(order, [2, 3], 5, { ctrlKey: false, metaKey: false, shiftKey: false })).toEqual([5]);
+    expect(selectIdsByPointer(order, [2, 3], 5, { ctrlKey: true, metaKey: false, shiftKey: false })).toEqual([2, 3, 5]);
+    expect(selectIdsByPointer(order, [2], 5, { ctrlKey: false, metaKey: false, shiftKey: true })).toEqual([2, 3, 4, 5]);
   });
 
   it("recognizes copy shortcuts on both Windows and macOS", () => {
