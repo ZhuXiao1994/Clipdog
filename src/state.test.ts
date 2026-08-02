@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { contentTitle } from "./views/main-view";
 import { filterEntries, filterRemoved, hotkeyFromKeyboardEvent, normalizeShortcut, ruleValueIsValid, toggleSelectedId, validateShortcut } from "./state";
 
 describe("clipboard list filtering", () => {
@@ -39,5 +40,9 @@ describe("settings and recycle bin state", () => {
     expect(hotkeyFromKeyboardEvent({ key: "c", ctrlKey: true, shiftKey: true, altKey: false, metaKey: false })).toBe("Ctrl+Shift+C");
     expect(hotkeyFromKeyboardEvent({ key: "F5", ctrlKey: false, shiftKey: false, altKey: true, metaKey: false })).toBe("Alt+F5");
     expect(hotkeyFromKeyboardEvent({ key: "Shift", ctrlKey: false, shiftKey: true, altKey: false, metaKey: false })).toBeNull();
+  });
+
+  it("escapes complete content for hover preview", () => {
+    expect(contentTitle(`A <B> & \"quoted\"`)).toBe("A &lt;B&gt; &amp; &quot;quoted&quot;");
   });
 });
