@@ -6,6 +6,8 @@ use std::thread;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
+pub(crate) mod tray_behavior;
+
 pub fn normalize_text(content: &str) -> String { content.replace("\r\n", "\n").replace('\r', "\n") }
 
 #[allow(dead_code)]

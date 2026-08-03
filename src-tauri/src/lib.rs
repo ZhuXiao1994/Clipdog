@@ -14,7 +14,7 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--startup-tray".into()])))
         .setup(|app| {
-            use tauri::{Emitter, Manager, menu::{MenuBuilder, MenuItemBuilder}, tray::TrayIconBuilder, WindowEvent};
+            use tauri::{Emitter, Manager, menu::{MenuBuilder, MenuItemBuilder}, tray::{MouseButton, TrayIconBuilder, TrayIconEvent}, WindowEvent};
             let database_path = app.path().app_data_dir()?.join("happyclipboard.db");
             let database = storage::Database::open(database_path).map_err(|error| error.to_string())?;
             database.initialize().map_err(|error| error.to_string())?;
@@ -27,7 +27,14 @@ pub fn run() {
             let quick = MenuItemBuilder::with_id("quick", "显示常用区").build(app)?;
             let quit = MenuItemBuilder::with_id("quit", "退出").build(app)?;
             let menu = MenuBuilder::new(app).items(&[&show, &quick, &quit]).build()?;
-            TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip("剪切板助手").menu(&menu).on_menu_event(|app, event| {
+            let app_handle = app.handle().clone();
+            TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip("剪切板助手").menu(&menu).show_menu_on_left_click(false).on_tray_icon_event(move |_tray, event| {
+                if let TrayIconEvent::DoubleClick { button: MouseButton::Left, .. } = event {
+                    if platform::tray_behavior::should_show_main_window(MouseButton::Left, true) {
+                        if let Some(window) = app_handle.get_webview_window("main") { let _ = window.show(); let _ = window.set_focus(); }
+                    }
+                }
+            }).on_menu_event(|app, event| {
                 match event.id().as_ref() {
                     "show" => { if let Some(window) = app.get_webview_window("main") { let _ = window.show(); let _ = window.set_focus(); } }
                     "quick" => { let _ = app.emit(crate::events::OPEN_QUICK, ()); }
