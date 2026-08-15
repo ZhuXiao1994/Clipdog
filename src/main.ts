@@ -3,13 +3,14 @@ import "./polish.css";
 import { api } from "./api";
 import { renderMainView } from "./views/main-view";
 import { renderPinnedView, renderRemovedView, renderSettingsView } from "./views/secondary-view";
-import { register, unregister } from "@tauri-apps/plugin-global-shortcut";
+import { register, unregisterAll } from "@tauri-apps/plugin-global-shortcut";
 import { enable as enableAutostart, disable as disableAutostart, isEnabled as isAutostartEnabled } from "@tauri-apps/plugin-autostart";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type { AppState } from "./types";
-import { normalizeShortcut, validateShortcut } from "./state";
+import { formatShortcutForDisplay, normalizeShortcut, validateShortcut } from "./state";
 const root = document.querySelector<HTMLElement>("#app")!;
+const shortcutDisplayModifier = /Mac|iPhone|iPad|iPod/.test(navigator.platform) ? "Command" : "Ctrl";
 const state: AppState = { selectedDate: new Date().toISOString().slice(0, 10), historyQuery: "", pinnedQuery: "", history: [], pinned: [], selectedHistory: [], selectedPinned: [], selectionMode: "checkbox", monitoring: true, statusMessage: "监听已启动，最新复制内容会自动出现在顶部。" };
 const closeModal = () => root.querySelector<HTMLElement>("[data-modal]")?.remove();
 let refreshSequence = 0;
@@ -31,7 +32,7 @@ async function openQuickWindow() {
   } catch (error) { state.statusMessage = `常用区快窗打开失败：${String(error)}`; render(); }
 }
 async function openRemoved() { closeModal(); const entries = await api.listRemoved(""); renderRemovedView(root, entries, { back: closeModal, copy: (content) => void api.copyText(content), restore: async (id) => { await api.restoreRemoved(id); await openRemoved(); }, delete: async (id) => { await api.deleteRemoved(id); await openRemoved(); }, clear: async () => { await api.clearRemoved(); await openRemoved(); } }); }
-async function openSettings() { closeModal(); const [selectionMode, retentionDays, mainHotkey, pinnedHotkey, rules, autostart] = await Promise.all([api.getSetting("selection_mode"), api.getSetting("history_retention_days"), api.getSetting("main_hotkey"), api.getSetting("pinned_hotkey"), api.listRules(), isAutostartEnabled()]); renderSettingsView(root, { selectionMode: selectionMode ?? "checkbox", retentionDays: retentionDays ?? "30", mainHotkey: mainHotkey ?? "Ctrl+Shift+V", pinnedHotkey: pinnedHotkey ?? "Ctrl+Shift+B", rules, autostart }, { back: closeModal, save: async (mode, days, nextMainHotkey, nextPinnedHotkey, nextRules, shouldAutostart) => { const feedback = root.querySelector<HTMLElement>("[data-settings-feedback]"); try { const mainValidation = validateShortcut(nextMainHotkey); const pinnedValidation = validateShortcut(nextPinnedHotkey); const normalizedMain = normalizeShortcut(nextMainHotkey); const normalizedPinned = normalizeShortcut(nextPinnedHotkey); if (!mainValidation.valid) { if (feedback) feedback.textContent = `主窗口快捷键无效：${mainValidation.message}`; return; } if (!pinnedValidation.valid) { if (feedback) feedback.textContent = `常用区快捷键无效：${pinnedValidation.message}`; return; } if (normalizedMain && normalizedPinned && normalizedMain.toLowerCase() === normalizedPinned.toLowerCase()) { if (feedback) feedback.textContent = "两个快捷键不能相同。"; return; } state.selectionMode = mode as AppState["selectionMode"]; state.selectedHistory = []; await api.setSetting("selection_mode", mode); await api.setSetting("history_retention_days", days); await api.setSetting("main_hotkey", normalizedMain); await api.setSetting("pinned_hotkey", normalizedPinned); await api.saveRules(nextRules); let autostartWarning = ""; try { if (shouldAutostart) await enableAutostart(); else await disableAutostart(); } catch (error) { autostartWarning = `，但开机启动未生效：${String(error)}`; } await registerShortcuts(); state.statusMessage = `设置已保存${autostartWarning}`; closeModal(); render(); } catch (error) { if (feedback) feedback.textContent = `保存失败：${String(error)}`; } } }); }
+async function openSettings() { closeModal(); const [selectionMode, retentionDays, mainHotkey, pinnedHotkey, rules, autostart] = await Promise.all([api.getSetting("selection_mode"), api.getSetting("history_retention_days"), api.getSetting("main_hotkey"), api.getSetting("pinned_hotkey"), api.listRules(), isAutostartEnabled()]); renderSettingsView(root, { selectionMode: selectionMode ?? "checkbox", retentionDays: retentionDays ?? "30", mainHotkey: formatShortcutForDisplay(mainHotkey ?? "Ctrl+Shift+V", shortcutDisplayModifier), pinnedHotkey: formatShortcutForDisplay(pinnedHotkey ?? "Ctrl+Shift+B", shortcutDisplayModifier), rules, autostart }, { back: closeModal, save: async (mode, days, nextMainHotkey, nextPinnedHotkey, nextRules, shouldAutostart) => { const feedback = root.querySelector<HTMLElement>("[data-settings-feedback]"); try { const mainValidation = validateShortcut(nextMainHotkey); const pinnedValidation = validateShortcut(nextPinnedHotkey); const normalizedMain = normalizeShortcut(nextMainHotkey); const normalizedPinned = normalizeShortcut(nextPinnedHotkey); if (!mainValidation.valid) { if (feedback) feedback.textContent = `主窗口快捷键无效：${mainValidation.message}`; return; } if (!pinnedValidation.valid) { if (feedback) feedback.textContent = `常用区快捷键无效：${pinnedValidation.message}`; return; } if (normalizedMain && normalizedPinned && normalizedMain.toLowerCase() === normalizedPinned.toLowerCase()) { if (feedback) feedback.textContent = "两个快捷键不能相同。"; return; } state.selectionMode = mode as AppState["selectionMode"]; state.selectedHistory = []; await api.setSetting("selection_mode", mode); await api.setSetting("history_retention_days", days); await api.setSetting("main_hotkey", normalizedMain); await api.setSetting("pinned_hotkey", normalizedPinned); await api.saveRules(nextRules); let autostartWarning = ""; try { if (shouldAutostart) await enableAutostart(); else await disableAutostart(); } catch (error) { autostartWarning = `，但开机启动未生效：${String(error)}`; } await registerShortcuts(); state.statusMessage = `设置已保存${autostartWarning}`; closeModal(); render(); } catch (error) { if (feedback) feedback.textContent = `保存失败：${String(error)}`; } } }); }
 async function initQuickWindow() { document.body.classList.add("quick-window"); const load = async () => { const entries = await api.listPinned(""); renderPinnedView(root, entries, { copy: (content) => void api.copyText(content) }); }; await load(); void api.onPinnedUpdated(() => void load()); }
 if (new URLSearchParams(window.location.search).has("quick")) { void initQuickWindow(); } else { void api.onClipboardUpdated(() => void refresh()); void api.onPinnedUpdated(() => void refresh()); void api.onOpenQuick(() => void openQuickWindow()); void (async () => { const mode = await api.getSetting("selection_mode"); if (mode === "checkbox" || mode === "shortcut") state.selectionMode = mode; const monitoring = await api.getSetting("monitoring_enabled"); state.monitoring = monitoring !== "false"; render(); await refresh(); })(); void registerShortcuts(); }
 
@@ -40,15 +41,16 @@ async function registerShortcuts() {
     const [mainHotkey, pinnedHotkey] = await Promise.all([api.getSetting("main_hotkey"), api.getSetting("pinned_hotkey")]);
     const mainShortcut = normalizeShortcut(mainHotkey ?? "Ctrl+Shift+V");
     const pinnedShortcut = normalizeShortcut(pinnedHotkey ?? "Ctrl+Shift+B");
-    const shortcuts = [mainShortcut, pinnedShortcut].filter(Boolean);
-    await unregister(["CommandOrControl+Shift+V", "CommandOrControl+Shift+B", ...shortcuts]);
-    if (!shortcuts.length) return;
-    await register(shortcuts, (event) => {
+    await unregisterAll();
+    if (mainShortcut) await register(mainShortcut, (event) => {
       if (event.state !== "Pressed") return;
-      if (event.shortcut === pinnedShortcut) { void openQuickWindow(); return; }
       void getCurrentWindow().show(); void getCurrentWindow().setFocus();
-      state.statusMessage = event.shortcut.endsWith("B") ? "常用区快捷键已触发。" : "主窗口快捷键已触发。";
+      state.statusMessage = "主窗口快捷键已触发。";
       render();
+    });
+    if (pinnedShortcut) await register(pinnedShortcut, (event) => {
+      if (event.state !== "Pressed") return;
+      void openQuickWindow();
     });
   } catch (error) { state.statusMessage = `快捷键注册失败：${String(error)}`; render(); }
 }
