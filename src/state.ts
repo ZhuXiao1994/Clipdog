@@ -59,7 +59,27 @@ export function validateShortcut(value: string): { valid: boolean; message: stri
 }
 
 export function normalizeShortcut(value: string): string {
-  return value.split("+").map((part) => { const lower = part.trim().toLowerCase(); return lower === "ctrl" || lower === "cmd" || lower === "command" || lower === "commandorcontrol" ? "CommandOrControl" : lower === "option" ? "Alt" : `${lower.charAt(0).toUpperCase()}${lower.slice(1)}`; }).join("+");
+  const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
+  const modifiers = new Set(["CommandOrControl", "Shift", "Alt"]);
+  const normalized = parts.map((part) => {
+    const lower = part.toLowerCase();
+    if (["ctrl", "control", "cmd", "command", "commandorcontrol", "cmdorcontrol", "super"].includes(lower)) return "CommandOrControl";
+    if (["shift"].includes(lower)) return "Shift";
+    if (["alt", "option"].includes(lower)) return "Alt";
+    if (/^key[a-z]$/i.test(part)) return part.slice(-1).toUpperCase();
+    if (/^digit[0-9]$/i.test(part)) return part.slice(-1);
+    return `${lower.charAt(0).toUpperCase()}${lower.slice(1)}`;
+  });
+  const key = normalized.find((part) => !modifiers.has(part));
+  return ["CommandOrControl", "Shift", "Alt"].filter((modifier) => normalized.includes(modifier)).concat(key ? [key] : []).join("+");
+}
+
+export function shortcutsMatch(actual: string, configured: string): boolean {
+  return normalizeShortcut(actual) === normalizeShortcut(configured);
+}
+
+export function formatShortcutForDisplay(value: string, commandModifier: "Ctrl" | "Command"): string {
+  return normalizeShortcut(value).replace("CommandOrControl", commandModifier);
 }
 
 export function hotkeyFromKeyboardEvent(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey">): string | null {

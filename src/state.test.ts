@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { contentTitle } from "./views/main-view";
-import { copySelectedContent, copySelectedGroups, filterEntries, filterRemoved, hotkeyFromKeyboardEvent, isCopySelectionShortcut, normalizeShortcut, ruleValueIsValid, selectIdsByPointer, toggleSelectedId, validateShortcut } from "./state";
+import { isEscapeKey } from "./views/secondary-view";
+import { copySelectedContent, copySelectedGroups, filterEntries, filterRemoved, formatShortcutForDisplay, hotkeyFromKeyboardEvent, isCopySelectionShortcut, normalizeShortcut, ruleValueIsValid, selectIdsByPointer, shortcutsMatch, toggleSelectedId, validateShortcut } from "./state";
 
 describe("clipboard list filtering", () => {
   it("matches content case-insensitively and preserves order", () => {
@@ -13,6 +14,11 @@ describe("clipboard list filtering", () => {
 });
 
 describe("settings and recycle bin state", () => {
+  it("recognizes Escape for closing the QR lightbox", () => {
+    expect(isEscapeKey({ key: "Escape" })).toBe(true);
+    expect(isEscapeKey({ key: "Enter" })).toBe(false);
+  });
+
   it("searches removed content and reason", () => {
     const result = filterRemoved([{ content: "API key", reason: "manual delete" } as never], "manual");
     expect(result).toHaveLength(1);
@@ -58,6 +64,14 @@ describe("settings and recycle bin state", () => {
     expect(validateShortcut("Ctrl+Shift").valid).toBe(false);
     expect(validateShortcut("Ctrl+Ctrl+V").valid).toBe(false);
     expect(normalizeShortcut("Ctrl+Shift+V")).toBe("CommandOrControl+Shift+V");
+  });
+
+  it("matches Tauri's canonical Ctrl shortcut event with the saved shortcut", () => {
+    expect(shortcutsMatch("control+shift+KeyB", "CommandOrControl+Shift+B")).toBe(true);
+  });
+
+  it("shows platform-neutral Ctrl shortcuts with a user-facing modifier", () => {
+    expect(formatShortcutForDisplay("CommandOrControl+Alt+C", "Ctrl")).toBe("Ctrl+Alt+C");
   });
 
   it("records a keyboard shortcut in a readable order", () => {
