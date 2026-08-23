@@ -52,5 +52,9 @@ async function registerShortcuts() {
       if (event.state !== "Pressed") return;
       void openQuickWindow();
     });
-  } catch (error) { state.statusMessage = `快捷键注册失败：${String(error)}`; render(); }
+  } catch (error) {
+    const message = String(error);
+    state.statusMessage = `快捷键注册失败：${message}${message.includes("not allowed") ? "（应用缺少 global-shortcut 权限，请重新构建）" : ""}`;
+    render();
+  }
 }

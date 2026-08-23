@@ -11,7 +11,10 @@
     "core:window:allow-close",
     "core:webview:allow-create-webview-window",
     "opener:default",
-    "global-shortcut:default",
+    "global-shortcut:allow-register",
+    "global-shortcut:allow-unregister",
+    "global-shortcut:allow-unregister-all",
+    "global-shortcut:allow-is-registered",
     "autostart:default"
   ]
 }
