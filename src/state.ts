@@ -44,13 +44,17 @@ export function isCopySelectionShortcut(event: Pick<KeyboardEvent, "key" | "ctrl
   return event.key.toLowerCase() === "c" && (event.ctrlKey || event.metaKey);
 }
 
+export function shouldHandleGlobalShortcut(settingsOpen: boolean): boolean {
+  return !settingsOpen;
+}
+
 export function validateShortcut(value: string): { valid: boolean; message: string } {
   const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
   if (!parts.length) return { valid: true, message: "" };
   if (parts.length < 2) return { valid: false, message: "快捷键至少需要一个修饰键和一个按键。" };
   const normalized = parts.map((part) => part.toLowerCase());
   if (new Set(normalized).size !== normalized.length) return { valid: false, message: "快捷键不能包含重复按键。" };
-  const modifiers = new Set(["ctrl", "command", "cmd", "commandorcontrol", "shift", "alt", "option"]);
+  const modifiers = new Set(["ctrl", "control", "command", "cmd", "commandorcontrol", "cmdorcontrol", "commandorctrl", "cmdorctrl", "win", "windows", "meta", "super", "shift", "alt", "option"]);
   const keyParts = normalized.filter((part) => !modifiers.has(part));
   if (keyParts.length !== 1) return { valid: false, message: "快捷键只能包含一个主按键。" };
   if (!parts.some((part) => modifiers.has(part.toLowerCase()))) return { valid: false, message: "快捷键必须包含修饰键。" };
@@ -60,10 +64,12 @@ export function validateShortcut(value: string): { valid: boolean; message: stri
 
 export function normalizeShortcut(value: string): string {
   const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
-  const modifiers = new Set(["CommandOrControl", "Shift", "Alt"]);
+  const modifiers = new Set(["CommandOrControl", "Control", "Command", "Shift", "Alt"]);
   const normalized = parts.map((part) => {
     const lower = part.toLowerCase();
-    if (["ctrl", "control", "cmd", "command", "commandorcontrol", "cmdorcontrol", "super"].includes(lower)) return "CommandOrControl";
+    if (["ctrl", "control"].includes(lower)) return "Control";
+    if (["cmd", "command", "win", "windows", "meta", "super"].includes(lower)) return "Command";
+    if (["commandorcontrol", "cmdorcontrol", "commandorctrl", "cmdorctrl"].includes(lower)) return "CommandOrControl";
     if (["shift"].includes(lower)) return "Shift";
     if (["alt", "option"].includes(lower)) return "Alt";
     if (/^key[a-z]$/i.test(part)) return part.slice(-1).toUpperCase();
@@ -71,19 +77,24 @@ export function normalizeShortcut(value: string): string {
     return `${lower.charAt(0).toUpperCase()}${lower.slice(1)}`;
   });
   const key = normalized.find((part) => !modifiers.has(part));
-  return ["CommandOrControl", "Shift", "Alt"].filter((modifier) => normalized.includes(modifier)).concat(key ? [key] : []).join("+");
+  return ["CommandOrControl", "Control", "Command", "Shift", "Alt"].filter((modifier) => normalized.includes(modifier)).concat(key ? [key] : []).join("+");
 }
 
 export function shortcutsMatch(actual: string, configured: string): boolean {
   return normalizeShortcut(actual) === normalizeShortcut(configured);
 }
 
-export function formatShortcutForDisplay(value: string, commandModifier: "Ctrl" | "Command"): string {
-  return normalizeShortcut(value).replace("CommandOrControl", commandModifier);
+export type ShortcutPlatform = "macos" | "windows";
+
+export function formatShortcutForDisplay(value: string, platform: ShortcutPlatform): string {
+  const labels = platform === "macos"
+    ? { CommandOrControl: "Command", Control: "Control", Command: "Command", Alt: "Option" }
+    : { CommandOrControl: "Ctrl", Control: "Ctrl", Command: "Win", Alt: "Alt" };
+  return normalizeShortcut(value).split("+").map((part) => labels[part as keyof typeof labels] ?? part).join("+");
 }
 
 export function hotkeyFromKeyboardEvent(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey">): string | null {
-  const modifiers = [event.ctrlKey ? "Ctrl" : "", event.metaKey ? "Command" : "", event.shiftKey ? "Shift" : "", event.altKey ? "Alt" : ""].filter(Boolean);
+  const modifiers = [event.ctrlKey ? "Control" : "", event.metaKey ? "Command" : "", event.shiftKey ? "Shift" : "", event.altKey ? "Alt" : ""].filter(Boolean);
   if (["Control", "Shift", "Alt", "Meta", "OS", "Command"].includes(event.key)) return null;
   const key = event.key === " " ? "Space" : event.key.length === 1 ? event.key.toUpperCase() : event.key;
   return [...modifiers, key].join("+");

@@ -31,7 +31,7 @@ impl Database {
             CREATE TABLE IF NOT EXISTS removed_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL, content_hash TEXT NOT NULL, pinned_at TEXT NOT NULL, removed_at TEXT NOT NULL, source TEXT NOT NULL, reason TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS auto_rules (id INTEGER PRIMARY KEY AUTOINCREMENT, enabled INTEGER NOT NULL, period TEXT NOT NULL, method TEXT NOT NULL, threshold INTEGER, top_n INTEGER);
             CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-            INSERT OR IGNORE INTO settings(key, value) VALUES ('history_retention_days', '30'), ('selection_mode', 'checkbox'), ('monitoring_enabled', 'true'), ('main_hotkey', 'Ctrl+Shift+V'), ('pinned_hotkey', 'Ctrl+Shift+B');")?;
+            INSERT OR IGNORE INTO settings(key, value) VALUES ('history_retention_days', '30'), ('selection_mode', 'checkbox'), ('monitoring_enabled', 'true'), ('main_hotkey', 'CommandOrControl+Shift+V'), ('pinned_hotkey', 'CommandOrControl+Shift+B');")?;
         Ok(())
     }
 

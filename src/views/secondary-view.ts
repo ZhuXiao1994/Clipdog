@@ -1,8 +1,9 @@
 import type { AutoRule, PinnedEntry, RemovedEntry } from "../types";
-import { hotkeyFromKeyboardEvent } from "../state";
+import { formatShortcutForDisplay, hotkeyFromKeyboardEvent } from "../state";
 import wechatQrUrl from "../assets/wechat-qr.jpg";
 const esc = (value: string) => value.replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c] ?? c));
 export const isEscapeKey = (event: Pick<KeyboardEvent, "key">) => event.key === "Escape";
+const shortcutPlatform = /Mac|iPhone|iPad|iPod/.test(navigator.platform) ? "macos" : "windows" as const;
 
 export function renderRemovedView(root: HTMLElement, entries: RemovedEntry[], actions: { back: () => void; copy: (content: string) => void; restore: (id: number) => void; delete: (id: number) => void; clear: () => void }) {
   let query = "";
@@ -30,7 +31,7 @@ export function renderSettingsView(root: HTMLElement, settings: { selectionMode:
   modal.querySelector<HTMLElement>(".settings-card")?.insertAdjacentHTML("beforeend", `<section class="contact-section"><div class="contact-details"><strong>联系我们</strong><p>官网地址：<span>https://www.tiredwork.icu/</span></p><p>QQ：<span>623196224</span></p><p>微信：<span>zx_happy_end</span></p></div><img class="contact-qr" src="${wechatQrUrl}" alt="微信二维码，点击放大" /></section>`);
   modal.querySelector<HTMLImageElement>(".contact-qr")?.addEventListener("click", () => { root.insertAdjacentHTML("beforeend", `<div class="qr-lightbox" data-qr-lightbox><button class="icon-button qr-lightbox-close" data-qr-close aria-label="关闭">×</button><img src="${wechatQrUrl}" alt="微信二维码大图" /></div>`); const lightbox = root.querySelector<HTMLElement>("[data-qr-lightbox]")!; const close = () => lightbox.remove(); lightbox.addEventListener("click", (event) => { if (event.target === lightbox) close(); }); lightbox.addEventListener("keydown", (event) => { if (!isEscapeKey(event)) return; event.preventDefault(); close(); }); lightbox.querySelector("[data-qr-close]")?.addEventListener("click", close); lightbox.querySelector<HTMLElement>("[data-qr-close]")?.focus(); });
   modal.querySelector<HTMLSelectElement>("#selection-mode")!.value = settings.selectionMode;
-  modal.querySelectorAll<HTMLInputElement>(".hotkey-input").forEach((input) => input.addEventListener("keydown", (event) => { event.preventDefault(); if (["Backspace", "Delete", "Escape"].includes(event.key)) { input.value = ""; return; } const value = hotkeyFromKeyboardEvent(event); if (value) input.value = value; }));
+  modal.querySelectorAll<HTMLInputElement>(".hotkey-input").forEach((input) => input.addEventListener("keydown", (event) => { event.preventDefault(); if (["Backspace", "Delete", "Escape"].includes(event.key)) { input.value = ""; return; } const value = hotkeyFromKeyboardEvent(event); if (value) input.value = formatShortcutForDisplay(value, shortcutPlatform); }));
   modal.querySelector("[data-autostart-switch]")?.addEventListener("click", (event) => { const button = event.currentTarget as HTMLButtonElement; const enabled = button.getAttribute("aria-checked") !== "true"; button.setAttribute("aria-checked", String(enabled)); button.querySelector(".switch")?.classList.toggle("is-on", enabled); });
   modal.querySelector("[data-add-rule]")?.addEventListener("click", () => { settings.rules.push({ id: 0, enabled: true, period: "daily", method: "threshold", threshold: 3, top_n: null }); renderSettingsView(root, settings, actions); });
   modal.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((button) => button.addEventListener("click", () => { settings.rules.splice(Number(button.closest<HTMLElement>("[data-rule]")!.dataset.rule), 1); renderSettingsView(root, settings, actions); }));
