@@ -17,6 +17,7 @@
 - 监听开关持久化
 - SQLite 本地存储
 - 系统托盘、全局快捷键、开机启动
+- 国际化：简体中文、English、العربية（首次启动选择语言，可在设置中修改）
 
 这是一个全新版本，不兼容旧版 .NET/WPF 数据，也不提供旧数据导入和数据导出。
 
@@ -56,6 +57,23 @@ npm run tauri build
 ```
 
 项目包含 Windows GitHub Actions 构建流程，会运行前端测试并上传 MSI 与 NSIS 安装包。代码签名和自动更新暂未配置，需要在发布环境提供证书、签名密码和更新服务地址后再接入。
+
+## 应用图标
+
+应用图标统一由一张方形源图（PNG，建议 >= 1024x1024）生成，当前源图位于 `C:\Users\94438\Pictures\软件图标\剪切板助手.png`。
+
+重新生成全部平台图标（Windows `.ico`、macOS `.icns`、各分辨率 PNG、托盘图标）：
+
+```bash
+npx tauri icon "C:\Users\94438\Pictures\软件图标\剪切板助手.png"
+```
+
+注意两点：
+
+- **NSIS 安装包图标不会自动生效**。MSI（WiX）会自动使用 `bundle.icon` 中的 `icons/icon.ico`，但 NSIS 需要显式配置 `src-tauri\tauri.conf.json` 的 `bundle.windows.nsis.installerIcon`（以及 `uninstallerIcon`）。未配置时 NSIS 使用默认图标。
+- **图标在编译期嵌入 exe**。替换源图后 Cargo 的增量构建未必能识别图标内容变化，若 exe 图标显示旧的，触摸 `src-tauri/src/lib.rs`、`build.rs` 或 `tauri.conf.json` 后重新构建。Windows 资源管理器仍显示旧图时，可刷新图标缓存（`ie4uinit.exe -show` 或重启 `explorer`）。
+
+更多细节见根目录 `AGENTS.md`（面向 agentic worker 的项目知识，含图标工作流、编译期嵌入、图标缓存等）。
 
 ## 数据位置
 

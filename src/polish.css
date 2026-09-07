@@ -91,3 +91,12 @@ html, body { height: 100%; overflow: hidden; }
 .shortcut-selection .table-head > span:first-child, .shortcut-selection .table-row > .table-selection { display: none; }
 .shortcut-selection .history-table .table-head, .shortcut-selection .history-table .table-row { grid-template-columns: 170px minmax(0, 1fr); }
 .shortcut-selection .pinned-table .table-head, .shortcut-selection .pinned-table .table-row { grid-template-columns: 170px 110px minmax(0, 1fr); }
+.modal-language { width: min(520px, 100%); }
+.language-options { display: grid; gap: 12px; }
+.language-option { padding: 16px 20px; border: 1px solid #dbe5e0; border-radius: 14px; background: #fff; color: #30413b; font-size: 16px; text-align: left; cursor: pointer; }
+.language-option:hover { border-color: #83ad9d; background: #f2faf6; }
+html[dir="rtl"] .language-option { text-align: right; }
+html[dir="rtl"] .switch-row { text-align: right; }
+html[dir="rtl"] .switch > span { left: auto; right: 3px; }
+html[dir="rtl"] .switch.is-on > span { transform: translateX(-20px); }
+html[dir="rtl"] .qr-lightbox-close { right: auto; left: 24px; }

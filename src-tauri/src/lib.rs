@@ -6,6 +6,7 @@ mod error;
 mod events;
 mod commands;
 mod platform;
+mod i18n;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -19,16 +20,18 @@ pub fn run() {
             let database = storage::Database::open(database_path).map_err(|error| error.to_string())?;
             database.initialize().map_err(|error| error.to_string())?;
             let monitoring_enabled = database.get_setting("monitoring_enabled").ok().flatten().map(|value| value != "false").unwrap_or(true);
+            let language = database.get_setting("language").ok().flatten().unwrap_or_else(|| "zh".into());
+            let tray = crate::i18n::tray_text(&language);
             let state = commands::AppState { database: std::sync::Arc::new(std::sync::Mutex::new(database)), monitoring: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(monitoring_enabled)) };
             app.manage(state);
             let state = app.state::<commands::AppState>();
             platform::start_from_state(app.handle().clone(), &state);
-            let show = MenuItemBuilder::with_id("show", "显示主窗口").build(app)?;
-            let quick = MenuItemBuilder::with_id("quick", "显示常用区").build(app)?;
-            let quit = MenuItemBuilder::with_id("quit", "退出").build(app)?;
+            let show = MenuItemBuilder::with_id("show", tray.show).build(app)?;
+            let quick = MenuItemBuilder::with_id("quick", tray.quick).build(app)?;
+            let quit = MenuItemBuilder::with_id("quit", tray.quit).build(app)?;
             let menu = MenuBuilder::new(app).items(&[&show, &quick, &quit]).build()?;
             let app_handle = app.handle().clone();
-            TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip("剪切板助手").menu(&menu).show_menu_on_left_click(false).on_tray_icon_event(move |_tray, event| {
+            TrayIconBuilder::new().icon(tauri::include_image!("icons/32x32.png")).tooltip(tray.tooltip).menu(&menu).show_menu_on_left_click(false).on_tray_icon_event(move |_tray, event| {
                 if let TrayIconEvent::DoubleClick { button: MouseButton::Left, .. } = event {
                     if platform::tray_behavior::should_show_main_window(MouseButton::Left, true) {
                         if let Some(window) = app_handle.get_webview_window("main") { let _ = window.show(); let _ = window.set_focus(); }

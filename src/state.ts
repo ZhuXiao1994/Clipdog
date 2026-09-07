@@ -48,18 +48,18 @@ export function shouldHandleGlobalShortcut(settingsOpen: boolean): boolean {
   return !settingsOpen;
 }
 
-export function validateShortcut(value: string): { valid: boolean; message: string } {
+export function validateShortcut(value: string): { valid: boolean; code: string } {
   const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
-  if (!parts.length) return { valid: true, message: "" };
-  if (parts.length < 2) return { valid: false, message: "快捷键至少需要一个修饰键和一个按键。" };
+  if (!parts.length) return { valid: true, code: "" };
+  if (parts.length < 2) return { valid: false, code: "shortcutNeedModifierAndKey" };
   const normalized = parts.map((part) => part.toLowerCase());
-  if (new Set(normalized).size !== normalized.length) return { valid: false, message: "快捷键不能包含重复按键。" };
+  if (new Set(normalized).size !== normalized.length) return { valid: false, code: "shortcutNoDuplicate" };
   const modifiers = new Set(["ctrl", "control", "command", "cmd", "commandorcontrol", "cmdorcontrol", "commandorctrl", "cmdorctrl", "win", "windows", "meta", "super", "shift", "alt", "option"]);
   const keyParts = normalized.filter((part) => !modifiers.has(part));
-  if (keyParts.length !== 1) return { valid: false, message: "快捷键只能包含一个主按键。" };
-  if (!parts.some((part) => modifiers.has(part.toLowerCase()))) return { valid: false, message: "快捷键必须包含修饰键。" };
-  if (!/^[a-z0-9]$/i.test(keyParts[0]) && !/^f(?:[1-9]|1[0-2])$/i.test(keyParts[0])) return { valid: false, message: "主按键必须是字母、数字或 F1-F12。" };
-  return { valid: true, message: "" };
+  if (keyParts.length !== 1) return { valid: false, code: "shortcutOneKey" };
+  if (!parts.some((part) => modifiers.has(part.toLowerCase()))) return { valid: false, code: "shortcutNeedModifier" };
+  if (!/^[a-z0-9]$/i.test(keyParts[0]) && !/^f(?:[1-9]|1[0-2])$/i.test(keyParts[0])) return { valid: false, code: "shortcutInvalidKey" };
+  return { valid: true, code: "" };
 }
 
 export function normalizeShortcut(value: string): string {

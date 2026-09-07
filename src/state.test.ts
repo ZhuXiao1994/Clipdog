@@ -65,7 +65,7 @@ describe("settings and recycle bin state", () => {
   });
 
   it("validates shortcuts and normalizes platform-neutral modifiers", () => {
-    expect(validateShortcut("Ctrl+Shift+V")).toEqual({ valid: true, message: "" });
+    expect(validateShortcut("Ctrl+Shift+V")).toEqual({ valid: true, code: "" });
     expect(validateShortcut("Ctrl+Shift").valid).toBe(false);
     expect(validateShortcut("Ctrl+Ctrl+V").valid).toBe(false);
     expect(normalizeShortcut("Ctrl+Shift+V")).toBe("Control+Shift+V");
@@ -83,7 +83,7 @@ describe("settings and recycle bin state", () => {
   it("keeps a physical Control modifier after saving and reloading on macOS", () => {
     const recorded = hotkeyFromKeyboardEvent({ key: "v", ctrlKey: true, shiftKey: false, altKey: false, metaKey: false });
     expect(recorded).toBe("Control+V");
-    expect(validateShortcut(recorded ?? "")).toEqual({ valid: true, message: "" });
+    expect(validateShortcut(recorded ?? "")).toEqual({ valid: true, code: "" });
     expect(normalizeShortcut(recorded ?? "")).toBe("Control+V");
     expect(formatShortcutForDisplay(normalizeShortcut(recorded ?? ""), "macos")).toBe("Control+V");
   });
