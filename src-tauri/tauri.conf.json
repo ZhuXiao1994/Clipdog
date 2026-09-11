@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "剪切板助手",
+  "productName": "小狗剪切板",
   "version": "1.0.0",
   "identifier": "com.tauri-app.happy-clipboard",
   "build": {
@@ -13,7 +13,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "剪切板助手",
+        "title": "小狗剪切板",
         "width": 1500,
         "height": 900,
         "minWidth": 1100,

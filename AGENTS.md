@@ -7,7 +7,7 @@ This file is for the benefit of agentic workers (Claude Code, Cursor, etc.) work
 This project uses a Tauri 2 app with a single source icon shared across all platforms. The source image is a square PNG (>= 1024x1024 recommended) located at:
 
 ```
-C:\Users\94438\Pictures\软件图标\剪切板助手.png
+C:\Users\94438\Pictures\软件图标\小狗剪切板.png
 ```
 
 ### Regenerating all app icons
@@ -15,7 +15,7 @@ C:\Users\94438\Pictures\软件图标\剪切板助手.png
 Tauri's built-in `icon` command resizes the source and writes every platform asset (Windows `.ico`, macOS `.icns`, all PNGs, and the Android/iOS folders) into `src-tauri\icons\`:
 
 ```bash
-npx tauri icon "C:\Users\94438\Pictures\软件图标\剪切板助手.png"
+npx tauri icon "C:\Users\94438\Pictures\软件图标\小狗剪切板.png"
 ```
 
 This regenerates:

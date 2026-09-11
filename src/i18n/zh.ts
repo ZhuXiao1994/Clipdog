@@ -1,5 +1,5 @@
 export const zh = {
-  appName: "剪切板助手",
+  appName: "小狗剪切板",
   subtitle: "把常用内容留在手边，复制即收集。",
   monitoring: "监听中",
   paused: "已暂停",
@@ -96,7 +96,7 @@ export const zh = {
   trayShow: "显示主窗口",
   trayQuick: "显示常用区",
   trayQuit: "退出",
-  trayTooltip: "剪切板助手",
+  trayTooltip: "小狗剪切板",
   languageZh: "简体中文",
   languageEn: "English",
   languageAr: "العربية",

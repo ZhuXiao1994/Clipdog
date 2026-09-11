@@ -2,8 +2,8 @@
 <WixLocalization Culture="en-us" Codepage="936" xmlns="http://schemas.microsoft.com/wix/2006/localization">
   <String Id="TauriLanguage">1033</String>
   <String Id="TauriCodepage">936</String>
-  <String Id="LaunchApp">Launch 剪切板助手</String>
-  <String Id="DowngradeErrorMessage">A newer version of 剪切板助手 is already installed.</String>
-  <String Id="PathEnvVarFeature">Add the install location of the 剪切板助手 executable to the PATH system environment variable. This allows the 剪切板助手 executable to be called from any location.</String>
-  <String Id="InstallAppFeature">Installs 剪切板助手.</String>
+  <String Id="LaunchApp">Launch 小狗剪切板</String>
+  <String Id="DowngradeErrorMessage">A newer version of 小狗剪切板 is already installed.</String>
+  <String Id="PathEnvVarFeature">Add the install location of the 小狗剪切板 executable to the PATH system environment variable. This allows the 小狗剪切板 executable to be called from any location.</String>
+  <String Id="InstallAppFeature">Installs 小狗剪切板.</String>
 </WixLocalization>

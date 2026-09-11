@@ -61,12 +61,12 @@ npm run tauri build
 
 ## 应用图标
 
-应用图标统一由一张方形源图（PNG，建议 >= 1024x1024）生成，当前源图位于 `C:\Users\94438\Pictures\软件图标\剪切板助手.png`。
+应用图标统一由一张方形源图（PNG，建议 >= 1024x1024）生成，当前源图位于 `C:\Users\94438\Pictures\软件图标\小狗剪切板.png`。
 
 重新生成全部平台图标（Windows `.ico`、macOS `.icns`、各分辨率 PNG、托盘图标）：
 
 ```bash
-npx tauri icon "C:\Users\94438\Pictures\软件图标\剪切板助手.png"
+npx tauri icon "C:\Users\94438\Pictures\软件图标\小狗剪切板.png"
 ```
 
 注意两点：
