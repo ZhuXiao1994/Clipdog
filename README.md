@@ -1,4 +1,4 @@
-# Happy Clipboard
+# 小狗剪切板
 
 一个基于 Tauri 2、Rust 和 TypeScript 的跨平台剪切板管理工具，首期面向 Windows 与 macOS。
 
@@ -78,7 +78,7 @@ npx tauri icon "C:\Users\94438\Pictures\软件图标\小狗剪切板.png"
 
 ## 数据位置
 
-应用首次启动时在 Tauri 的平台应用数据目录创建 `HappyClipboard/happyclipboard.db`。数据库由 Rust 在启动时初始化，前端不直接访问 SQLite。
+应用首次启动时在 Tauri 的平台应用数据目录（由 `src-tauri\tauri.conf.json` 的 `identifier` 决定，当前为 `com.clipdog.app`）创建 `clipdog.db`。数据库由 Rust 在启动时初始化，前端不直接访问 SQLite。
 
 ## 项目结构
 

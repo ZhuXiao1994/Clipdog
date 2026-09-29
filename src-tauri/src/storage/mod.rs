@@ -187,7 +187,7 @@ impl Database {
 mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
-    fn temp_database_path() -> std::path::PathBuf { let suffix = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos(); std::env::temp_dir().join(format!("happy-clipboard-test-{suffix}.db")) }
+    fn temp_database_path() -> std::path::PathBuf { let suffix = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos(); std::env::temp_dir().join(format!("clipdog-test-{suffix}.db")) }
 
     #[test]
     fn initializes_new_schema_and_lists_filtered_history() {

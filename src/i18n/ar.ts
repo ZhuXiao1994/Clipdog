@@ -1,5 +1,5 @@
 export const ar = {
-  appName: "الحافظة السعيدة",
+  appName: "clipdog",
   subtitle: "أبقِ المحتوى المستخدم كثيرًا في متناول يدك — انسخ واجمع.",
   monitoring: "مراقبة",
   paused: "متوقف مؤقتًا",
@@ -96,7 +96,7 @@ export const ar = {
   trayShow: "إظهار النافذة الرئيسية",
   trayQuick: "إظهار المفضلة",
   trayQuit: "خروج",
-  trayTooltip: "الحافظة السعيدة",
+  trayTooltip: "clipdog",
   languageZh: "简体中文",
   languageEn: "English",
   languageAr: "العربية",
