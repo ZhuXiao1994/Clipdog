@@ -51,6 +51,8 @@ npm run build
 npm run tauri dev
 ```
 
+如果在 IDE 集成终端或自动化会话中运行时报 `failed to run \`npm run dev\``（tauri-cli 在 Windows 上启动 beforeDevCommand 失败，且错误被 CLI 丢弃，看不到具体原因），可改为两步启动：先在一个终端运行 `npm run dev`，再在另一个终端运行 `npm run dev:app`（后者通过 `tauri.dev.conf.json` 跳过 beforeDevCommand）。在普通 Windows 终端中直接 `npm run tauri dev` 通常正常。
+
 Windows 打包：
 
 ```bash
