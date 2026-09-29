@@ -16,6 +16,13 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+# Not used by our own build script. indexmap 1.9.x declares no `default`
+# feature, so its build script falls back to probing the sysroot for `std`; if
+# that probe fails it compiles as no_std, `IndexMap` loses its
+# `S = RandomState` default, and schemars 0.8 (pulled in by tauri-build with
+# `preserve_order`) fails with E0107. Enabling `std` here makes indexmap's
+# build script skip the probe, so the build no longer depends on it.
+indexmap = { version = "1.9", features = ["std"] }
 
 [dependencies]
 tauri = { version = "2", features = ["tray-icon"] }
