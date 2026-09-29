@@ -1,4 +1,4 @@
-# Happy Clipboard 跨平台重构设计
+# 小狗剪切板跨平台重构设计
 
 ## 目标
 
@@ -60,7 +60,7 @@ Rust 后端启动时创建应用数据目录和全新的数据库，执行当前
 
 ## 数据模型
 
-数据库文件放在 Tauri 的跨平台 app data 目录下，应用专属目录名为 `HappyClipboard`。首期数据库表如下：
+数据库文件放在 Tauri 的跨平台 app data 目录下，应用专属目录名为 `com.clipdog.app`。首期数据库表如下：
 
 ### `clipboard_entries`
 

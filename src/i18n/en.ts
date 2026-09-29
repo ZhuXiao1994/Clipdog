@@ -1,5 +1,5 @@
 export const en = {
-  appName: "Happy Clipboard",
+  appName: "clipdog",
   subtitle: "Keep frequently used content at hand — copy and collect.",
   monitoring: "Monitoring",
   paused: "Paused",
@@ -96,7 +96,7 @@ export const en = {
   trayShow: "Show Main Window",
   trayQuick: "Show Frequent",
   trayQuit: "Quit",
-  trayTooltip: "Happy Clipboard",
+  trayTooltip: "clipdog",
   languageZh: "简体中文",
   languageEn: "English",
   languageAr: "العربية",

@@ -94,7 +94,7 @@ mod tests {
 
     #[test]
     fn applying_qualifying_rule_creates_an_auto_pinned_item() {
-        let path = std::env::temp_dir().join(format!("happy-rule-{}.db", std::process::id()));
+        let path = std::env::temp_dir().join(format!("clipdog-rule-{}.db", std::process::id()));
         let db = crate::storage::Database::open(&path).unwrap(); db.initialize().unwrap();
         let rule = AutoRule { id: 0, enabled: true, period: RulePeriod::Daily, method: RuleMethod::Threshold, threshold: Some(2), top_n: None };
         db.save_rules(&[rule]).unwrap();

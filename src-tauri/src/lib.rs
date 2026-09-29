@@ -23,7 +23,7 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--startup-tray".into()])))
         .setup(|app| {
             use tauri::{Emitter, Manager, menu::{MenuBuilder, MenuItemBuilder}, tray::{MouseButton, TrayIconBuilder, TrayIconEvent}, WindowEvent};
-            let database_path = app.path().app_data_dir()?.join("happyclipboard.db");
+            let database_path = app.path().app_data_dir()?.join("clipdog.db");
             let database = storage::Database::open(database_path).map_err(|error| error.to_string())?;
             database.initialize().map_err(|error| error.to_string())?;
             let monitoring_enabled = database.get_setting("monitoring_enabled").ok().flatten().map(|value| value != "false").unwrap_or(true);

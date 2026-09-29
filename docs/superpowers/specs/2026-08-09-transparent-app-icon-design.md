@@ -2,7 +2,7 @@
 
 ## Goal
 
-Keep the existing HappyClipboard icon artwork and colour treatment, but remove its opaque white background for macOS packaging.
+Keep the existing clipdog icon artwork and colour treatment, but remove its opaque white background for macOS packaging.
 
 ## Deliverables
 

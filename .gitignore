@@ -12,6 +12,16 @@ dist
 dist-ssr
 *.local
 
+# Machine-specific local toolchain override (points the MSVC toolchain at the
+# complete BuildTools instance on machines with a broken VS install).
+.cargo/config.toml
+
+# Local helper for the same problem; not part of the project.
+dev-with-buildtools.bat
+
+# Agent working memory / local session data.
+.workbuddy/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
